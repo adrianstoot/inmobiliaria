@@ -1,0 +1,14 @@
+Sintra · Portugal · PANO_20180508_160436_0.jpg
+Panoramax IGN · cajax1@gmail.com · 2018-05-08 · Actualización 2025-06-02
+Id 17213f0f-0387-47f9-a366-fe7cc28d6528
+38.778056944, -9.497508889
+https://api.panoramax.xyz/api/collections/8fa0ccad-6aa7-4a28-888c-bd42c3fcc61e/items/17213f0f-0387-47f9-a366-fe7cc28d6528
+https://panoramax.ign.fr/api/pictures/17213f0f-0387-47f9-a366-fe7cc28d6528/hd.jpg
+Licence Ouverte / Open Licence 2.0 (Etalab)
+https://ia.numerique.gouv.fr/licence-ouverte-open-licence/
+
+Panorámica LDR equirectangular de 8000 × 4000 px. Versiones WebP de 4096 y
+2048 px. En la aplicación se orienta hacia el interior de la costa y se
+combina con el cielo HDR, el océano y la geometría del proyecto. El punto
+de toma está a 6,4 km de la parcela de demostración. La panorámica es una
+referencia paisajística regional y no documenta las vistas de una finca.

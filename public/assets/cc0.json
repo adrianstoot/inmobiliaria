@@ -1,0 +1,466 @@
+[
+  {
+    "id": "ceramic_vase_04",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/ceramic_vase_04",
+    "triangles": 5000,
+    "original": 9000,
+    "meshes": 1,
+    "materials": 1,
+    "textures": 3,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -0.09057078579206,
+        0.0005259597674012184,
+        -0.09057083794612418
+      ],
+      "max": [
+        0.09057083794612418,
+        0.3424701690673828,
+        0.09057078579206
+      ]
+    },
+    "files": {
+      "models/ceramic_vase_04.glb": {
+        "bytes": 241524,
+        "sha256": "06c16c127abfc547fcb93e19932961228a8135101dc4f82ee8df6e33f96a3d50"
+      }
+    }
+  },
+  {
+    "id": "grass_medium_01",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/grass_medium_01",
+    "triangles": 16371,
+    "original": 24730,
+    "meshes": 17,
+    "materials": 1,
+    "textures": 3,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -2.552785662218333,
+        -0.02561191281361576,
+        -0.15770849585533142
+      ],
+      "max": [
+        3.0521907671539634,
+        0.3169684112071991,
+        0.16885031759738922
+      ]
+    },
+    "files": {
+      "models/grass_medium_01.glb": {
+        "bytes": 827056,
+        "sha256": "f14cf8a588af12ab8a5ca7a14f1b74e3dd37ed2f3ca1311bf0dc2bf6d98c4c5a"
+      }
+    }
+  },
+  {
+    "id": "grass_medium_02",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/grass_medium_02",
+    "triangles": 4996,
+    "original": 7842,
+    "meshes": 5,
+    "materials": 1,
+    "textures": 3,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -0.05520379054116368,
+        -0.005518140050761053,
+        -0.1754019558429718
+      ],
+      "max": [
+        1.2550577303125172,
+        0.3998158683751327,
+        0.25784459710121155
+      ]
+    },
+    "files": {
+      "models/grass_medium_02.glb": {
+        "bytes": 166888,
+        "sha256": "997ceff09c24ccb5f857257c52d5456b4352e6071399af7546dca1c26c1a6147"
+      }
+    }
+  },
+  {
+    "id": "island_tree_01",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/island_tree_01",
+    "triangles": 49025,
+    "original": 1599403,
+    "meshes": 1,
+    "materials": 3,
+    "textures": 9,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -2.325982598621523,
+        -0.01643257960677147,
+        -2.571818672130178
+      ],
+      "max": [
+        2.4105699342080706,
+        5.0071187019348145,
+        2.234030567119192
+      ]
+    },
+    "files": {
+      "models/island_tree_01.glb": {
+        "bytes": 2753172,
+        "sha256": "3797e7aa0613c254a87feebb46e34678130db8cb21631b7a54605cb382717d7d"
+      }
+    }
+  },
+  {
+    "id": "lemon",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/lemon",
+    "triangles": 4012,
+    "original": 4012,
+    "meshes": 1,
+    "materials": 1,
+    "textures": 3,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -0.03599735317026364,
+        -0.05228840559720993,
+        -0.03473824481194319
+      ],
+      "max": [
+        0.0326853167751907,
+        0.04308090731501579,
+        0.03352530891721548
+      ]
+    },
+    "files": {
+      "models/lemon.glb": {
+        "bytes": 73996,
+        "sha256": "b875baebd35c96707b3b969e1abe3c2b040dbe245b6343ebc8652678b4962a8f"
+      }
+    }
+  },
+  {
+    "id": "mid_century_lounge_chair",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/mid_century_lounge_chair",
+    "triangles": 6148,
+    "original": 6148,
+    "meshes": 1,
+    "materials": 1,
+    "textures": 3,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -0.5043390815548419,
+        -0.000005741170628792425,
+        -0.6613625288009644
+      ],
+      "max": [
+        0.5043391411594866,
+        1.1690903528119847,
+        0.5289482474327087
+      ]
+    },
+    "files": {
+      "models/mid_century_lounge_chair.glb": {
+        "bytes": 400892,
+        "sha256": "4f351c3b4967af9aedd66b8d67c7dab13d38859ac4d7e8f5d6a7ceb222ab1b5d"
+      }
+    }
+  },
+  {
+    "id": "mid_century_lounge_chair",
+    "kind": "Atlas 4K",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/mid_century_lounge_chair",
+    "part": "mid_century_lounge_chair",
+    "files": {
+      "models/mid_century_lounge_chair-4096.aura": {
+        "bytes": 11718600,
+        "sha256": "584e64625b1edf3c2b3536181e924bab1d9f523a7d45717f7d3ebcdc5e612be0"
+      }
+    }
+  },
+  {
+    "id": "modern_arm_chair_01",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/modern_arm_chair_01",
+    "triangles": 8916,
+    "original": 8916,
+    "meshes": 1,
+    "materials": 2,
+    "textures": 6,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -0.4067981080854083,
+        0.0003815953677985817,
+        -0.57542925160661
+      ],
+      "max": [
+        0.4135250584924365,
+        1.0232336521148682,
+        0.41108747404351487
+      ]
+    },
+    "files": {
+      "models/modern_arm_chair_01.glb": {
+        "bytes": 443412,
+        "sha256": "7abcb725885f0d4ae8f9c8c2a82ae29f1257901d19ee604482dc657d2a8823bd"
+      }
+    }
+  },
+  {
+    "id": "modern_arm_chair_01",
+    "kind": "Atlas 4K",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/modern_arm_chair_01",
+    "part": "modern_arm_chair_01_pillow",
+    "files": {
+      "models/modern_arm_chair_01_pillow-4096.aura": {
+        "bytes": 2591340,
+        "sha256": "f548194c18e9872c3f821c3a914738ee8d15727d4510bb5e3cbaabbbe1ae956e"
+      }
+    }
+  },
+  {
+    "id": "potted_plant_01",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/potted_plant_01",
+    "triangles": 47532,
+    "original": 176226,
+    "meshes": 4,
+    "materials": 2,
+    "textures": 6,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -0.3383746538857525,
+        0.00019317727128509432,
+        -0.3636743448174214
+      ],
+      "max": [
+        0.24902590555945092,
+        1.336457371711731,
+        0.26988157848479505
+      ]
+    },
+    "files": {
+      "models/potted_plant_01.glb": {
+        "bytes": 1245968,
+        "sha256": "1e5f622a1ff5643fa7bbf9113105cf75b0d6b4de564451836236f7db76d72d0c"
+      }
+    }
+  },
+  {
+    "id": "potted_plant_02",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/potted_plant_02",
+    "triangles": 36243,
+    "original": 69806,
+    "meshes": 3,
+    "materials": 2,
+    "textures": 6,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -0.3964144382625818,
+        0.0006309255858197305,
+        -0.4203218929742211
+      ],
+      "max": [
+        0.3044969942420721,
+        0.8412180221904899,
+        0.23707398027181625
+      ]
+    },
+    "files": {
+      "models/potted_plant_02.glb": {
+        "bytes": 890172,
+        "sha256": "f74a19ae42da5421bcdaef7b646c47e8dd3493bc6141e939c57e45c4807c6016"
+      }
+    }
+  },
+  {
+    "id": "qwantani_dusk_2_puresky",
+    "kind": "HDRI",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
+    "files": {
+      "sky/blue-1k.hdr": {
+        "bytes": 1166018,
+        "sha256": "56dc9cb681f2641c08377e20e83fa5e4865fd900bcce26a15a1883580139b5e2"
+      },
+      "sky/blue-4k.hdr": {
+        "bytes": 17976514,
+        "sha256": "dbe5f750e4753f51ef8d178553318ad8550035cac0ce5cfab058e76cf8f021d2"
+      }
+    }
+  },
+  {
+    "id": "qwantani_late_afternoon_puresky",
+    "kind": "HDRI",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
+    "files": {
+      "sky/day-1k.hdr": {
+        "bytes": 1115880,
+        "sha256": "9ac3609a3b1381c1c5f0775abf65835ac4215739b5860c60883cf0b215132dfd"
+      },
+      "sky/day-4k.hdr": {
+        "bytes": 17745266,
+        "sha256": "d820fa7a84732f69641655dcbea33b01ff78e6a4833ee3ca6f3bc938a0c09bb7"
+      }
+    }
+  },
+  {
+    "id": "qwantani_sunset_puresky",
+    "kind": "HDRI",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/qwantani_sunset_puresky",
+    "files": {
+      "sky/sunset-1k.hdr": {
+        "bytes": 1061624,
+        "sha256": "e90f2130848de0364b76d2b3da7a72ce31bbb95d66bd86d5b4f85f0626421b8d"
+      },
+      "sky/sunset-4k.hdr": {
+        "bytes": 16890545,
+        "sha256": "10ac5a0327925511e17fb0b6d903899265ffbb2b4a5ebdc9c66abec38778eddb"
+      }
+    }
+  },
+  {
+    "id": "shrub_02",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/shrub_02",
+    "triangles": 6074,
+    "original": 27254,
+    "meshes": 4,
+    "materials": 1,
+    "textures": 3,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -2.092178188975068,
+        -0.023129506524094068,
+        -1.1300734543934132
+      ],
+      "max": [
+        3.9616941809350603,
+        1.6773608001791023,
+        1.1550362685544389
+      ]
+    },
+    "files": {
+      "models/shrub_02.glb": {
+        "bytes": 288888,
+        "sha256": "cf75af1c9365bf4fa0862d74c9abbae4747ddc7955ffea7c3ee1b0a888db2f34"
+      }
+    }
+  },
+  {
+    "id": "shrub_04",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/shrub_04",
+    "triangles": 5952,
+    "original": 27327,
+    "meshes": 1,
+    "materials": 1,
+    "textures": 3,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -0.02444666624069214,
+        -0.005934065277126144,
+        -0.0750045861258603
+      ],
+      "max": [
+        0.5592435225844383,
+        0.2132592625677553,
+        0.07108273461009035
+      ]
+    },
+    "files": {
+      "models/shrub_04.glb": {
+        "bytes": 271564,
+        "sha256": "31d9b4e22b92ae2ccd3e53138eae5cb2574d06244d5f04a7b5d68d4201330de6"
+      }
+    }
+  },
+  {
+    "id": "throw_pillows_01",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/throw_pillows_01",
+    "triangles": 6362,
+    "original": 6362,
+    "meshes": 2,
+    "materials": 1,
+    "textures": 3,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -0.4635296711079827,
+        -0.0021183974883780543,
+        -0.1758095481433399
+      ],
+      "max": [
+        0.4765435305241791,
+        0.4480676084812258,
+        0.27605133882292787
+      ]
+    },
+    "files": {
+      "models/throw_pillows_01.glb": {
+        "bytes": 1053672,
+        "sha256": "873ccea2c1e2a8c32765642f6508d80d2680345aa2fa452bcd4c4ab1ebced6cc"
+      }
+    }
+  },
+  {
+    "id": "wooden_bowl_01",
+    "kind": "GLB",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/wooden_bowl_01",
+    "triangles": 5000,
+    "original": 14122,
+    "meshes": 1,
+    "materials": 1,
+    "textures": 3,
+    "clips": 0,
+    "bounds": {
+      "min": [
+        -0.15684805810451508,
+        0.0005481453912994233,
+        -0.15392223174836409
+      ],
+      "max": [
+        0.1561279445886612,
+        0.09423940825995893,
+        0.15523314650323164
+      ]
+    },
+    "files": {
+      "models/wooden_bowl_01.glb": {
+        "bytes": 352832,
+        "sha256": "2c2d5c17276827b1675e875f9a067e885ec401baf2cba58a40e907f9dea22c75"
+      }
+    }
+  }
+]

@@ -1,0 +1,10 @@
+Kaminfeuer — Larvis
+https://commons.wikimedia.org/wiki/File:Kaminfeuer.webm
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Los atlas fire.webp y fire-small.webp y los niveles de luminosidad derivados
+combustion.json se distribuyen bajo la misma licencia CC BY-SA 4.0.
+Cambios aplicados al original: recorte, muestreo de 256 fotogramas, extracción
+de luminosidad, máscara de bordes, ajuste del nivel de negro, composición
+en atlas 16 × 16 y compresión WebP. La aplicación colorea el fuego y lo
+combina en varias capas con diferentes fases y tiempos de reproducción.
