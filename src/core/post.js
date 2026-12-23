@@ -1,12 +1,16 @@
+import {addContactReflection} from './contactReflection.js'
+import {Still} from './still.js'
+import {FXAAShader} from 'three/addons/shaders/FXAAShader.js'
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { N8AOPass } from 'n8ao';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
-// Final pass: ACES tone mapping and sRGB output (what OutputPass does), plus
+// Final pass: AgX tone mapping and sRGB output (what OutputPass does), plus
 // the film finish — lens falloff and fine grain — in the same full-screen draw.
 const FinalShader = {
   uniforms: {
@@ -14,26 +18,23 @@ const FinalShader = {
     uExposure: { value: 1 },
     uTime: { value: 0 },
     uRes: { value: new THREE.Vector2(1, 1) },
-    uVignette: { value: 0.28 },
-    uGrain: { value: 0.028 },
+    uVignette: { value: 0.14 },
+    uGrain: { value: 0.009 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse; uniform float uExposure; uniform float uTime; uniform vec2 uRes; uniform float uVignette; uniform float uGrain;
     varying vec2 vUv;
-    // ACES filmic fit (Hill), matching three.js ACESFilmicToneMapping
-    vec3 rrtOdt(vec3 v){ vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
-    vec3 aces(vec3 c){
-      const mat3 inM = mat3(vec3(0.59719, 0.07600, 0.02840), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777));
-      const mat3 outM = mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602));
-      c *= uExposure / 0.6;
-      return clamp(outM * rrtOdt(inM * c), 0.0, 1.0);
-    }
+    #include <tonemapping_pars_fragment>
     vec3 toSRGB(vec3 c){ return mix(pow(c, vec3(0.41666)) * 1.055 - 0.055, c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308)))); }
     void main(){
-      vec3 c = toSRGB(aces(texture2D(tDiffuse, vUv).rgb));
+      vec3 c = toSRGB(AgXToneMapping(max(texture2D(tDiffuse, vUv).rgb,vec3(0.))*uExposure));
+      c=(c-.42)*1.077+.425;
+      c+=.014*sin((c-.46)*4.7);
+      c+=vec3(.017,.019,.022)*pow(1.-clamp(c,0.,1.),vec3(4.));
+      c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.946);
       vec2 d = vUv - 0.5; d.x *= uRes.x / uRes.y;
-      c *= mix(1.0 - uVignette, 1.0, smoothstep(1.15, 0.2, length(d)));
+      c *= mix(1.0 - uVignette, 1.0, 1.-smoothstep(.2,1.15,length(d)));
       float g = fract(sin(dot(floor(vUv * uRes) + fract(uTime * 7.13) * 91.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
       c += g * uGrain * (1.0 - 0.6 * dot(c, vec3(0.333)));
       gl_FragColor = vec4(c, 1.0);
@@ -88,32 +89,47 @@ class OverlayPass extends Pass {
   }
 }
 
-export function createPost(renderer, scene, camera, { mobile }) {
+export function createPost(renderer, scene, camera, { mobile, tour=false, materials }) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const rt = new THREE.WebGLRenderTarget(size.x, size.y, {
     type: THREE.HalfFloatType,
-    samples: mobile ? 0 : 4,
+    samples: mobile || tour ? 0 : 4,
   });
   const composer = new EffectComposer(renderer, rt);
   const film = new RenderPass(scene, camera);
-  composer.addPass(film);
   let ao = null;
-  if (!mobile) {
+  if (tour) {
+    ao = new N8AOPass(scene,camera,size.x,size.y);
+    Object.assign(ao.configuration,{gammaCorrection:false,aoRadius:.37,distanceFalloff:.53,intensity:2.22,transparencyAware:false,
+      aoSamples:mobile?8:16,denoiseSamples:mobile?4:8,denoiseRadius:5,halfRes:true,depthAwareUpsampling:true});
+    ao.autoDetectTransparency=false;
+    ao.beautyRenderTarget.samples=mobile?0:4;
+    composer.addPass(ao);
+  } else composer.addPass(film);
+  if (!mobile && !tour) {
     ao = new SurfaceAOPass(scene, camera, size.x / 2, size.y / 2, undefined,
       { radius: 0.9, distanceExponent: 1.6, thickness: 1.6, scale: 1.15, samples: 10, distanceFallOff: 1 },
       { lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
     ao.blendIntensity = 0.9;
     composer.addPass(ao);
   }
+  const still=tour&&!mobile?new Still():null;
+  if(still)composer.addPass(still);
   const overlay = new OverlayPass(mobile ? 0 : 4);
   overlay.enabled = false;
   composer.addPass(overlay);
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.2, 0.5, 1.05);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.245, 0.55, 1.85);
+  if(tour){bloom.threshold=1.7;bloom.strength=.072;bloom.radius=.29}
   composer.addPass(bloom);
   const grade = new ShaderPass(FinalShader);
   grade.material.toneMapped = false;
-  grade.uniforms.uExposure.value = renderer.toneMappingExposure;
+  if(tour&&!mobile&&materials)composer.addPass(addContactReflection(grade,camera,ao,materials));
+  if(tour){grade.uniforms.uVignette.value=.084;grade.uniforms.uGrain.value=.006}
+  grade.uniforms.uExposure.value = tour ? 1 : 1.25;
   composer.addPass(grade);
+  // Mobile has no MSAA history. FXAA only needs the graded, display-space image.
+  const fxaa=tour&&mobile?new ShaderPass(FXAAShader):null;
+  if(fxaa){fxaa.material.toneMapped=false;composer.addPass(fxaa);}
 
   function setSize(w, h, dpr) {
     composer.setPixelRatio(dpr);
@@ -121,8 +137,9 @@ export function createPost(renderer, scene, camera, { mobile }) {
     // the bloom is a soft glow; a quarter-resolution chain looks the same and costs far less
     bloom.setSize(Math.round((w * dpr) / 2), Math.round((h * dpr) / 2));
     // contact shadows are low-frequency too: half resolution, denoised
-    ao?.setSize(Math.round((w * dpr) / 2), Math.round((h * dpr) / 2));
+    if(!tour)ao?.setSize(Math.round((w * dpr) / 2), Math.round((h * dpr) / 2));
     grade.uniforms.uRes.value.set(w * dpr, h * dpr);
+    if(fxaa)fxaa.uniforms.resolution.value.set(1/(w*dpr),1/(h*dpr));
   }
   setSize(innerWidth, innerHeight, renderer.getPixelRatio());
 
@@ -138,5 +155,5 @@ export function createPost(renderer, scene, camera, { mobile }) {
     if (ao && amount >= 1) ao.enabled = false;
   }
 
-  return { composer, bloom, grade, ao, setSize, setOverlay };
+  return { still, composer, bloom, grade, ao, setSize, setOverlay };
 }

@@ -2,6 +2,11 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { metricUV } from './materials.js';
+import {hearth} from './hearth.js';
+import { object } from './library.js';
+import { relief } from './relief.js';
+import { sofa } from './seating.js';
+import { auraPatch } from './materials.js';
 import { FL } from './house.js';
 import { mergeStatic } from '../core/merge.js';
 import { buildKitchen, buildLowerLevel } from './rooms.js';
@@ -19,7 +24,7 @@ export function mesh(geo, mat, x, y, z, { cast = true, receive = true } = {}) {
   return m;
 }
 export const boxG = (w, h, d) => metricUV(new THREE.BoxGeometry(w, h, d));
-export const rbox = (w, h, d, r = 0.06) => metricUV(new RoundedBoxGeometry(w, h, d, 4, r));
+export const rbox = (w, h, d, r = 0.06) => metricUV(new RoundedBoxGeometry(w, h, d, 2, r));
 
 // A slab bent along a side profile: the profile curve lives in the y-z plane,
 // the slab's local z runs along it and local y becomes the offset from it.
@@ -44,7 +49,9 @@ export function bentSlab(w, t, profile, r = 0.03) {
 // can crown like something filled, ease out at the sides, and carry the very slight
 // unevenness that stops upholstery looking machined.
 export function cushion(w, h, d, crown = 0.03, r = 0.06, { puff = crown * 0.35, wrinkle = 0.0016 } = {}) {
-  const seg = (a) => Math.max(4, Math.min(30, Math.ceil(a / 0.05)));
+  const upholstered=w===.27&&d===1.1;
+  const fine=upholstered||w>1&&h>.18&&d>.24;
+  const seg=(a)=>fine?Math.max(14,Math.ceil(a/.021)):Math.max(5,Math.min(32,Math.ceil(a/.046)));
   const g = new THREE.BoxGeometry(w, h, d, seg(w), seg(h), seg(d));
   const pos = g.attributes.position;
   const rr = Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3);
@@ -63,6 +70,23 @@ export function cushion(w, h, d, crown = 0.03, r = 0.06, { puff = crown * 0.35, 
     const side = Math.max(0, 1 - t * t);
     P.x += Math.sign(P.x) * puff * side * Math.abs(u) ** 3;
     P.z += Math.sign(P.z) * puff * side * Math.abs(v) ** 3;
+    if(fine){
+      if(w>1.4&&d>.7&&h<.24){
+        const compression=Math.exp(-3.2*(u+.19)**2-3.1*(v-.2)**2);
+        P.y-=.036*compression*Math.max(t,0);
+        const fold=Math.sin(38*u+6*v+seed+Math.cos(5*u)*3);
+        P.y+=.0045*fold*Math.pow(Math.abs(v),3)*Math.max(t,0);
+        P.z+=.0052*Math.sin(u*11+seed)*Math.pow(Math.abs(v),2)*side;
+      }
+      if(upholstered){
+        P.y-=.019*(1-v*v)*Math.max(t,0);
+        P.x+=.006*Math.sin(v*9+t*2)*side;
+      }
+      const seam=Math.sin(P.x*62+seed+P.y*7)+.63*Math.cos(P.x*94-6*P.y);
+      const gathers=(.0037*seam-.007*Math.exp(-32*(Math.abs(u)-.74)**2))*Math.abs(v)**2;
+      P.z+=Math.sign(v)*gathers*Math.abs(t)**.67;
+      P.y+=.004*Math.sin(10*u+seed)*Math.cos(6*v)+gathers*Math.abs(t)**2;
+    }
     if (wrinkle > 0) {
       const a = Math.sin(P.x * 23 + seed) * Math.cos(P.z * 19 - seed * 0.7) + 0.6 * Math.sin((P.x + P.z) * 41 + seed * 1.3);
       P.y += wrinkle * a * (P.y > 0 ? 1 : 0.3);
@@ -75,7 +99,20 @@ export function cushion(w, h, d, crown = 0.03, r = 0.06, { puff = crown * 0.35, 
   const welded = mergeVertices(g, 1e-4);
   welded.computeVertexNormals();
   welded.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(welded.attributes.position.count * 2), 2));
-  return metricUV(welded);
+  if(!fine)return metricUV(welded);
+  // Unroll over the top and the rounded edge. Dominant-axis projection
+  // would interpolate two unrelated coordinates across the shoulder.
+  const {position,normal,uv}=welded.attributes;
+  for(let i=0;i<position.count;i++){
+    const y=position.getY(i);
+    const wrap=(t,limit,n)=>{
+      const x=Math.abs(t);
+      const arc=rr*Math.atan2(Math.max(0,x-limit),Math.max(.0001,y-iy));
+      return Math.sign(t)*(Math.min(x,limit)+arc+Math.abs(n)*Math.max(0,iy-y));
+    };
+    uv.setXY(i,wrap(position.getX(i),ix,normal.getX(i)),wrap(position.getZ(i),iz,normal.getZ(i)));
+  }
+  return welded;
 }
 
 // A tapered round member between two points, for joints that must actually meet.
@@ -99,14 +136,17 @@ export function bar(mat, a, b, t = 0.016, opts) {
 // A curtain panel hanging from y = 0, its pivot at the end it gathers to. Pleats stay
 // the same depth as it compresses, so it looks fuller as it opens.
 export function drape(len, h, dir) {
-  const g = new THREE.PlaneGeometry(len, h, Math.ceil(len / 0.03), 1);
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i) + len / 2;
-    pos.setXYZ(i, x * dir, pos.getY(i) - h / 2, Math.sin(x * 31) * 0.042 + Math.sin(x * 4.3 + 1) * 0.018);
+  const g = new THREE.PlaneGeometry(len, h, Math.ceil(len / 0.029), 32);
+  const {position:pos,uv}=g.attributes;
+  for (let i=0;i<pos.count;i++) {
+    const x=pos.getX(i)+len/2, t=1-uv.getY(i);
+    const phase=x*19.7+t*t*(1.9*Math.sin(x*2.7)+1.2*Math.sin(x*1.6+t));
+    pos.setXYZ(i, (x+.055*t*t*Math.sin(2.1*x))*dir,-t*h+.014*t**6*Math.sin(x*9),
+      (.065+.024*t)*Math.sin(phase)+.014*Math.cos(2*phase)+.019*Math.sin(x*2.9+t*2));
+    uv.setXY(i,x*.5,t*h);
   }
   g.computeVertexNormals();
-  return metricUV(g);
+  return g;
 }
 
 // A row of stitches along a straight seam.
@@ -129,13 +169,13 @@ export function reeded(w, h, pitch = 0.03, depth = 0.008) {
   const g = new THREE.PlaneGeometry(w, h, ribs * 6, 1);
   const pos = g.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const t = ((pos.getX(i) + w / 2) / pitch) % 1;
+    const t=(i%6)/6;
     pos.setZ(i, depth * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)));
   }
   g.computeVertexNormals();
   // the grain runs up the ribs, the same across each one
   const uv = g.attributes.uv;
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getY(i), pos.getX(i));
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i), pos.getY(i));
   return g;
 }
 
@@ -160,35 +200,6 @@ export function tube(points, radius) {
   return new THREE.TubeGeometry(curve, Math.max(24, points.length * 14), radius, 10, false);
 }
 
-function sofa(M) {
-  // Low and square, as modern sofas are: it floats on a recessed bronze base, with
-  // deep loose cushions, slim arms and soft pillows. Faces -z.
-  const g = new THREE.Group();
-  g.add(mesh(rbox(3.14, 0.06, 0.84, 0.008), M.bronzeInterior, 0, 0.03, 0.02));
-  g.add(mesh(cushion(3.4, 0.16, 1.06, 0.004, 0.035, { wrinkle: 0.0008 }), M.boucle, 0, 0.16, 0));
-  for (const sx of [-1, 1]) {
-    g.add(mesh(cushion(1.5, 0.17, 0.82, 0.03, 0.05), M.boucle, sx * 0.76, 0.325, -0.1));
-    const back = mesh(cushion(1.5, 0.5, 0.2, 0.012, 0.075), M.boucle, sx * 0.76, 0.56, 0.3);
-    back.rotation.x = 0.13;
-    g.add(back);
-    g.add(mesh(cushion(0.17, 0.36, 1.06, 0.006, 0.07), M.boucle, sx * 1.615, 0.36, 0));
-  }
-  // the full-height back behind the loose cushions
-  g.add(mesh(cushion(3.4, 0.42, 0.14, 0.004, 0.06), M.boucle, 0, 0.42, 0.46));
-  // pillows, in linen and leather against the boucle
-  const pillow = (w, h, mat, x, y, z, rx, ry, rz = 0) => {
-    const p = mesh(cushion(w, 0.13, h, 0.05, 0.05), mat, x, y, z);
-    p.rotation.set(rx + Math.PI / 2, ry, rz);
-    g.add(p);
-  };
-  pillow(0.52, 0.52, M.linenClay, -1.14, 0.63, 0.1, 0.22, 0.18);
-  pillow(0.46, 0.46, M.linenCharcoal, -0.72, 0.6, 0.07, 0.3, -0.1);
-  pillow(0.56, 0.32, M.cognac, 1.12, 0.56, 0.04, 0.34, -0.14);
-  // a throw folded over the arm
-  g.add(mesh(cushion(0.2, 0.012, 0.86, 0.003, 0.006, { wrinkle: 0.002 }), M.linenClay, 1.615, 0.548, 0.02));
-  return g;
-}
-
 // A run of piping (a welted seam) along a path, in a contrasting leather or cord.
 export function piping(points, mat, r = 0.0065) {
   return mesh(tube(points, r), mat, 0, 0, 0, { cast: false });
@@ -202,55 +213,13 @@ export function leg(mat, x, z, h, rTop, rBot, splay = 0.06) {
   return m;
 }
 
-// Modern lounge chair: a slim bronze frame carrying channel-tufted leather. Faces -z.
-// 780 x 820, seat at 400. The channels are separate soft strips, so they catch light
-// the way stuffed leather does, and every seam is stitched.
-export function loungeChair(M) {
-  const g = new THREE.Group();
-  const quiet = { cast: false };
-  // two sled frames, tied across under the seat
-  for (const sx of [-1, 1]) {
-    const x = sx * 0.375;
-    g.add(bar(M.bronzeInterior, [x, 0.012, -0.4], [x, 0.012, 0.4], 0.018));
-    g.add(bar(M.bronzeInterior, [x, 0.012, -0.36], [x, 0.47, -0.36], 0.018));
-    g.add(bar(M.bronzeInterior, [x, 0.012, 0.37], [x, 0.47, 0.37], 0.018));
-    g.add(bar(M.bronzeInterior, [x, 0.47, -0.37], [x, 0.47, 0.38], 0.018));
-    // the arm: a leather pad wrapped over the top rail, its seams stitched
-    g.add(mesh(cushion(0.086, 0.032, 0.8, 0.005, 0.014, { wrinkle: 0.0005 }), M.cognac, x, 0.492, 0));
-    for (const ox of [-0.03, 0.03]) stitches(g, [x + ox, 0.5135, -0.385], [x + ox, 0.5135, 0.385], M.thread);
-  }
-  g.add(bar(M.bronzeInterior, [-0.375, 0.17, -0.34], [0.375, 0.17, -0.34], 0.018));
-  g.add(bar(M.bronzeInterior, [-0.375, 0.17, 0.34], [0.375, 0.17, 0.34], 0.018));
-  g.add(bar(M.bronzeInterior, [-0.375, 0.17, 0], [0.375, 0.17, 0], 0.018));
-  // seat: a base roll with five channels running front to back
-  g.add(mesh(cushion(0.72, 0.07, 0.72, 0.002, 0.024, { wrinkle: 0 }), M.cognacDark, 0, 0.215, -0.02));
-  const CH = 5, cw = 0.138;
-  for (let i = 0; i < CH; i++) {
-    const x = (i - (CH - 1) / 2) * cw;
-    g.add(mesh(cushion(cw + 0.004, 0.135, 0.7, 0.022, 0.042, { puff: 0.002, wrinkle: 0.0012 }), M.cognac, x, 0.3, -0.03));
-  }
-  // back: the same channels, raked, on a leather-covered shell
-  const back = new THREE.Group();
-  back.position.set(0, 0.56, 0.31);
-  back.rotation.x = 0.26;
-  back.add(mesh(cushion(0.72, 0.56, 0.05, 0.002, 0.02, { wrinkle: 0 }), M.cognacDark, 0, 0.0, 0.05));
-  for (let i = 0; i < CH; i++) {
-    const x = (i - (CH - 1) / 2) * cw;
-    const strip = mesh(cushion(cw + 0.004, 0.11, 0.54, 0.018, 0.04, { puff: 0.002, wrinkle: 0.0012 }), M.cognac, x, 0.0, -0.015);
-    strip.rotation.x = -Math.PI / 2; // crowned toward the sitter
-    back.add(strip);
-  }
-  g.add(back);
-  // the frame's back posts, rising to hold the shell
-  for (const sx of [-1, 1]) g.add(bar(M.bronzeInterior, [sx * 0.3, 0.17, 0.34], [sx * 0.3, 0.72, 0.42], 0.016));
-  // a small linen kidney pillow
-  const p = mesh(cushion(0.44, 0.1, 0.22, 0.04, 0.045), M.linenClay, 0.02, 0.46, 0.2);
-  p.rotation.set(Math.PI / 2 + 0.3, 0, 0.03);
-  g.add(p);
-  return g;
+// The leather shell and wood backing share the original baked glTF UVs.
+export function loungeChair() {
+  const seat = new THREE.Group();
+  seat.add(object('mid_century_lounge_chair',1.045,0,0,0,Math.PI));
+  return seat;
 }
 
-// A panel curved across its width, so a chair back wraps around the sitter.
 function bowedPanel(w, h, t, bow) {
   const g = new THREE.BoxGeometry(w, h, t, 24, 6, 1);
   const pos = g.attributes.position;
@@ -342,24 +311,6 @@ export function vase(M, mat, h, r) {
   return mesh(geo, mat, 0, 0, 0);
 }
 
-const FIRE_VERT = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const FIRE_FRAG = /* glsl */ `
-uniform float uTime; uniform float uIntensity; varying vec2 vUv;
-float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
-  return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
-float fbm(vec2 p){ return n(p)*0.5 + n(p*2.1)*0.3 + n(p*4.3)*0.2; }
-void main(){
-  vec2 uv = vUv;
-  float t = uTime;
-  float tongues = fbm(vec2(uv.x * 9.0, uv.y * 2.5 - t * 2.6));
-  float body = (1.0 - uv.y) * (0.5 + tongues * 1.05) - 0.3;
-  float f = smoothstep(0.0, 0.55, body);
-  f *= smoothstep(0.0, 0.07, uv.x) * smoothstep(1.0, 0.93, uv.x);
-  vec3 col = mix(vec3(1.0, 0.22, 0.03), vec3(1.0, 0.72, 0.36), smoothstep(0.35, 0.95, f));
-  gl_FragColor = vec4(col * f * f * uIntensity * 1.15, 1.0);
-}`;
-
 export function createInterior(M) {
   const root = new THREE.Group();
   root.name = 'interior';
@@ -367,8 +318,8 @@ export function createInterior(M) {
   // floor and ceiling light lines
   // the oak floor stops at the opening for the inside stair (x -6.6…-0.66, z 7…8)
   root.add(mesh(boxG(19.9, 0.02, 10.9), M.floorOak, 1, FL + 0.01, 1.55, { cast: false }));
-  root.add(mesh(boxG(2.35, 0.02, 0.9), M.floorOak, -7.775, FL + 0.01, 7.45, { cast: false }));
-  root.add(mesh(boxG(11.61, 0.02, 0.9), M.floorOak, 5.145, FL + 0.01, 7.45, { cast: false }));
+  root.add(mesh(boxG(2.35, 0.02, 1.002), M.floorOak, -7.775, FL + 0.01, 7.501, { cast: false }));
+  root.add(mesh(boxG(11.61, 0.02, 1.002), M.floorOak, 5.145, FL + 0.01, 7.501, { cast: false }));
   const strips = [];
   for (const z of [0.4, 5.4]) {
     const s = mesh(boxG(17, 0.02, 0.05), M.lightStrip, 1.2, CEIL - 0.02, z, { cast: false, receive: false });
@@ -380,108 +331,130 @@ export function createInterior(M) {
   const fireX = -7.2, fireZ = 5.75;
   // firebox: blackened steel surround proud of the stone, a deep sooted box, a
   // bed of ceramic stones; the hearth bench is a single travertine block
-  const fx = fireX + 0.06;
+
   root.add(mesh(rbox(0.12, 0.78, 1.96, 0.01), M.steel, fireX + 0.0, FL + 0.84, fireZ, { cast: false }));
   root.add(mesh(boxG(0.02, 0.6, 1.72), M.soot, fireX + 0.075, FL + 0.84, fireZ, { cast: false }));
   root.add(mesh(boxG(0.3, 0.6, 0.02), M.soot, fireX + 0.0, FL + 0.84, fireZ - 0.86, { cast: false }));
   root.add(mesh(boxG(0.3, 0.6, 0.02), M.soot, fireX + 0.0, FL + 0.84, fireZ + 0.86, { cast: false }));
-  for (let i = 0; i < 26; i++) {
-    const r = 0.035 + ((i * 37) % 11) * 0.003;
-    const st = mesh(new THREE.SphereGeometry(r, 10, 7), M.ceramicDark, fx + 0.02 + ((i * 13) % 5) * 0.012, FL + 0.56 + r * 0.6, fireZ - 0.78 + (i / 25) * 1.56, { cast: false });
-    st.scale.y = 0.6;
-    root.add(st);
+  root.add(mesh(rbox(.375,.065,1.78,.008),M.steel,fireX+.218,FL+.514,fireZ));
+  for(const z of [-.868,.868])root.add(mesh(rbox(.335,.626,.022,.004),M.steel,fireX+.238,FL+.848,fireZ+z));
+  root.add(mesh(rbox(.349,.042,1.775,.005),M.steel,fireX+.233,FL+1.153,fireZ));
+  for(let i=0;i<11;i++){
+    const layer=i<4?0:i<8?1:2;
+    const r=layer===2?.036:.046;
+    const len=layer===2?.398:.36+.067*Math.sin(i*2.7);
+    const geo=new THREE.CylinderGeometry(r*.93,r*1.07,len,16,12);
+    const p=geo.attributes.position;
+    for(let j=0;j<p.count;j++){
+      const a=p.getX(j),b=p.getY(j),c=p.getZ(j);
+      const f=1+.14*Math.sin(a*80+b*27+i)+.09*Math.cos(c*142-b*32);
+      p.setXYZ(j,a*f+.011*Math.sin(b*16+i),b+.009*Math.sin(a*73+c*80),c*f);
+    }
+    geo.computeVertexNormals();
+    const log=mesh(geo,M.charred,fireX+.17+.104*(layer%2),FL+.59+.064*layer,fireZ+(layer===2?(i-9)*.458:(i%4-1.5)*.406));
+    log.rotation.x=Math.PI/2+.189*Math.sin(i*2.86);
+    log.rotation.y=.31*Math.cos(7*i);
+    root.add(log);
+  }
+  for(let i=0;i<57;i++){
+    const r=.012+.015*(.5+.5*Math.sin(i*35));
+    const a=mesh(new THREE.DodecahedronGeometry(r),M.charred,fireX+.322+.031*Math.sin(i*27),FL+.55+r*.63,fireZ+.78*Math.sin(i*2.4));
+    a.scale.y=.74;a.scale.z=1.38;
+    root.add(a);
   }
   root.add(mesh(rbox(0.52, 0.38, 3.2, 0.015), M.wallTravertine, fireX + 0.26, FL + 0.19, fireZ));
-  const fireUniforms = { uTime: { value: 0 }, uIntensity: { value: 0 } };
-  const fireMat = new THREE.ShaderMaterial({
-    uniforms: fireUniforms, vertexShader: FIRE_VERT, fragmentShader: FIRE_FRAG,
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
-  });
-  const flames = [];
-  for (let i = 0; i < 3; i++) {
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.48), fireMat);
-    f.position.set(fireX + 0.1 + i * 0.035, FL + 0.84, fireZ);
-    f.rotation.y = Math.PI / 2 + (i - 1) * 0.12;
-    flames.push(f);
-    root.add(f);
-  }
-  const fireLight = new THREE.PointLight(0xff9a50, 0, 9, 2);
-  fireLight.position.set(fireX + 0.7, FL + 0.9, fireZ);
-  root.add(fireLight);
+  const fire=hearth(root,M,fireX,FL,fireZ)
+  const flames=[fire.fire]
 
-  // living group
-  const rug = mesh(rbox(5.2, 0.02, 4.0, 0.008), M.wool, -3, FL + 0.03, 2.3, { cast: false });
+  const rug = mesh(rbox(5.2, 0.02, 4, 8e-3), M.wool, -3, 4.08, 2.3, { cast: false });
   root.add(rug);
-  const s = sofa(M);
-  s.position.set(-3, FL, 4.1);
-  root.add(s);
-  const c1 = loungeChair(M);
-  // the pair faces the coffee table and the sofa across the rug
-  c1.position.set(-4.95, FL, 1.4);
-  c1.rotation.y = -Math.PI * 0.68;
-  root.add(c1);
-  const c2 = loungeChair(M);
-  c2.position.set(-1.05, FL, 1.4);
-  c2.rotation.y = Math.PI * 0.68;
-  root.add(c2);
-  // coffee table: a honed slab floating on a smaller one, with a fluted drum beside it
-  root.add(mesh(rbox(1.2, 0.2, 0.62, 0.01), M.walnut, -3.15, FL + 0.1, 2.42));
-  root.add(mesh(rbox(1.7, 0.05, 0.9, 0.008), M.travertine, -3.0, FL + 0.255, 2.4));
-  root.add(mesh(fluted(0.32, 0.3, 0.42, 48, 0.035), M.basalt, -1.75, FL + 0.21, 2.95));
-  root.add(mesh(new THREE.CylinderGeometry(0.325, 0.325, 0.016, 64), M.bronzeInterior, -1.75, FL + 0.428, 2.95, { cast: false }));
-  const books = [[0.36, 0.05, 0.26, M.cognac], [0.32, 0.04, 0.24, M.ceramic], [0.3, 0.035, 0.22, M.basalt]];
-  let by = FL + 0.28;
-  for (const [w, h, d, mt] of books) {
-    const b = mesh(boxG(w, h, d), mt, -3.4, by + h / 2, 2.25);
-    b.rotation.y = (Math.random() - 0.5) * 0.3;
-    by += h;
-    root.add(b);
+  const seating = sofa(M);
+  seating.position.set(-3, FL + 0.039, 4.1);
+  root.add(seating);
+  const lounge1 = loungeChair();
+  lounge1.position.set(-4.95, 4.091, 1.4);
+  lounge1.rotation.y = 0.68 * -Math.PI;
+  root.add(lounge1);
+  const lounge2 = loungeChair();
+  lounge2.position.set(-1.05, 4.091, 1.4);
+  lounge2.rotation.y = 0.68 * Math.PI;
+  root.add(lounge2);
+  const slab = new THREE.Shape();
+  slab.moveTo(-0.87, 0);
+  slab.bezierCurveTo(-0.83, -0.65, 0.96, -0.68, 0.884, -0.04);
+  slab.bezierCurveTo(0.83, 0.56, 0.12, 0.58, -0.52, 0.38);
+  slab.bezierCurveTo(-0.81, 0.285, -0.89, 0.16, -0.87, 0);
+  const table = mesh(metricUV(new THREE.ExtrudeGeometry(slab, { depth: 0.077, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 5, curveSegments: 26 })), M.wallTravertine, -3, FL + 0.305, 2.4);
+  table.rotation.x = -Math.PI / 2;
+  root.add(table);
+  for (const width of [-1, 1]) root.add(mesh(fluted(0.222, 0.222, 0.266, 60, 0.028), M.walnut, 0.435 * width - 3, FL + 0.172, 2.4));
+  root.add(mesh(fluted(0.299, 0.248, 0.456, 62, 0.045), M.basalt, -1.75, 4.318, 2.95));
+  root.add(mesh(new THREE.CylinderGeometry(0.321, 0.32, 0.021, 64), M.bronzeInterior, -1.75, 4.555, 2.95));
+  root.add(object("ceramic_vase_04", 0.265, -1.752, 4.566, 2.96, 2.23));
+  const tableHeight = 4.444;
+  for (const [width, height, depth, offset, angle, coverMat] of [[0.42, 0.053, 0.28, 0, 0.09, M.basalt], [0.366, 0.042, 0.25, 0.053, -0.08, M.ceramic]]) {
+    const part = new THREE.Group();
+    part.position.set(-3.334, tableHeight + offset, 2.37);
+    part.rotation.y = angle;
+    for (const coverY of [2e-3, height - 2e-3]) part.add(mesh(rbox(width, 4e-3, depth, 1e-3), coverMat, 0, coverY, 0));
+    part.add(mesh(boxG(width - 9e-3, height - 8e-3, depth - 6e-3), M.ceramic, 0, height / 2, 1e-3));
+    part.add(mesh(rbox(width, height, 7e-3, 2e-3), coverMat, 0, height / 2, -depth / 2 + 3e-3));
+    root.add(part);
   }
-  const bowl = vase(M, M.ceramicDark, 0.12, 0.16);
-  bowl.position.set(-2.55, FL + 0.305, 2.5);
+  const bowl = mesh(new THREE.LatheGeometry([[0, 0], [0.056, 0], [0.059, 4e-3], [0.065, 0.024], [0.118, 0.038], [0.163, 0.075], [0.17, 0.094], [0.168, 0.098], [0.16, 0.098], [0.146, 0.079], [0.122, 0.067], [0.084, 0.055], [0.045, 0.049], [0, 0.048]].map((point) => new THREE.Vector2(...point)), 80), M.ceramicDark, -2.62, tableHeight, 2.433);
   root.add(bowl);
-
-  // credenza and artwork on the travertine back wall
+  root.add(object("potted_plant_02", 0.5, -3.008, tableHeight, 2.636, 0.72));
+  const cover = new THREE.Group();
+  cover.position.set(-3.334, 4.5395, 2.37);
+  cover.rotation.y = -0.08;
+  cover.add(mesh(boxG(0.209, 1e-3, 0.126), M.ink, -0.052, 0, 0.011));
+  cover.add(mesh(boxG(0.035, 1e-3, 0.127), M.pigment, 0.085, 0, 0.011));
+  cover.add(mesh(new THREE.CylinderGeometry(0.055, 0.055, 1e-3, 54), M.ceramic, -0.061, 1e-3, 0.012));
+  root.add(cover);
   root.add(mesh(rbox(4.6, 0.5, 0.48, 0.01), M.walnut, 3.5, FL + 0.31, 7.72));
-  root.add(mesh(boxG(4.4, 0.06, 0.4), M.basalt, 3.5, FL + 0.03, 7.74));
-  // reeded walnut doors, with one bronze pull each
-  const doors = mesh(reeded(4.5, 0.42, 0.026, 0.007), M.walnut, 3.5, FL + 0.31, 7.474);
+  root.add(mesh(boxG(4.4, 0.06, 0.4), M.basalt, 3.5, 4.08, 7.74));
+  const doors = mesh(reeded(4.5, 0.42, 0.026, 7e-3), M.walnut, 3.5, FL + 0.31, 7.474);
   doors.rotation.y = Math.PI;
   root.add(doors);
-  for (let i = 1; i < 4; i++) root.add(mesh(boxG(0.004, 0.44, 0.012), M.basalt, 3.5 - 2.3 + i * 1.15, FL + 0.31, 7.468, { cast: false }));
-  for (let i = 0; i < 4; i++) root.add(mesh(rbox(0.014, 0.14, 0.014, 0.003), M.bronzeInterior, 3.5 - 2.3 + 0.575 + i * 1.15 + 0.48, FL + 0.31, 7.456, { cast: false }));
-  root.add(mesh(boxG(2.4, 1.6, 0.04), M.art, 3.5, FL + 1.92, 7.93));
-  root.add(mesh(boxG(2.5, 1.7, 0.015), M.basalt, 3.5, FL + 1.92, 7.985, { cast: false }));
-  for (const [w, h, x, y] of [[2.5, 0.012, 0, 0.85], [2.5, 0.012, 0, -0.85], [0.012, 1.7, 1.25, 0], [0.012, 1.7, -1.25, 0]])
-    root.add(mesh(boxG(w, h, 0.06), M.walnut, 3.5 + x, FL + 1.92 + y, 7.96, { cast: false }));
-  const v1 = vase(M, M.ceramic, 0.62, 0.15); v1.position.set(1.8, FL + 0.55, 7.7); root.add(v1);
-  const v2 = vase(M, M.ceramicDark, 0.38, 0.12); v2.position.set(2.15, FL + 0.55, 7.68); root.add(v2);
-  const v3 = vase(M, M.terracotta, 0.3, 0.16); v3.position.set(5.2, FL + 0.55, 7.72); root.add(v3);
+  for (let width = 1; width < 4; width++) root.add(mesh(boxG(4e-3, 0.44, 0.012), M.basalt, 3.5 - 2.3 + 1.15 * width, FL + 0.31, 7.468, { cast: false }));
+  for (let width = 0; width < 4; width++) root.add(mesh(rbox(0.014, 0.14, 0.014, 3e-3), M.bronzeInterior, 3.5 - 2.3 + 0.575 + 1.15 * width + 0.48, FL + 0.31, 7.456, { cast: false }));
+  relief(root, M, 3.5, FL + 1.93, 7.99, Math.PI, 2.38, 1.58, 1);
+  for (const [width, height] of [[0.28, 1], [1.99, 0]]) relief(root, M, -8.993, 5.74, width, Math.PI / 2, 1.55, 1.91, height);
+  relief(root, M, -3.04, 6.026, 7.988, Math.PI, 2.54, 1.43, 0);
+  root.add(object("ceramic_vase_04", 0.413, 1.89, FL + 0.56, 7.712, 0.38));
+  root.add(object("potted_plant_02", 0.58, 5.08, FL + 0.56, 7.695));
+  root.add(object("wooden_bowl_01", 0.155, 6.42, 4.82, 3.015, -0.21, -1, M.ceramic));
+  root.add(object("ceramic_vase_04", 0.334, 6.938, 4.82, 3.118, 1.2));
+  root.add(mesh(rbox(3.2, 0.05, 1.1, 0.018), M.walnut, 6.5, 4.795, 3));
+  root.add(mesh(rbox(3, 0.03, 0.94, 0.01), M.walnut, 6.5, 4.758, 3));
+  for (const x of [5.45, 7.55]){
+    root.add(mesh(rbox(.08,.663,.78,.012),M.walnut,x,4.413,3));
+    root.add(mesh(rbox(.124,.014,.84,.003),M.bronzeInterior,x,4.077,3,{cast:false}));
+  }
+  root.add(mesh(rbox(2.1, 0.09, 0.05, 0.01), M.walnut, 6.5, FL + 0.6, 3));
+  const chairs = [[5.4, 2.14, Math.PI], [6.5, 2.14, Math.PI], [7.6, 2.14, Math.PI], [5.4, 3.86, 0], [6.5, 3.86, 0], [7.6, 3.86, 0], [4.62, 3, -Math.PI / 2], [8.38, 3, Math.PI / 2]];
+  for (const [x, z, angle] of chairs) {
+    const part = diningChair(M);
+    part.position.set(x, FL, z);
+    part.rotation.y = angle;
+    root.add(part);
+  }
+  const pendant = mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.32, 64, 1, true), M.pendantShade, 6.5, 6.1, 3, { cast: false });
+  for(const yy of [5.942,6.258]) {
+    const ring=mesh(new THREE.TorusGeometry(.8,.0045,6,80),M.bronzeInterior,6.5,yy,3,{cast:false});
+    ring.rotation.x=Math.PI/2;
+    root.add(ring);
+  }
+  root.add(pendant);
+  // A diffuser, central stem and ceiling canopy physically support the shade.
+  root.add(mesh(new THREE.CylinderGeometry(.799,.799,.009,80),M.diffuser,6.5,5.963,3,{cast:false}));
+  root.add(mesh(new THREE.CylinderGeometry(.005,.005,1.51,12),M.bronzeInterior,6.5,6.724,3,{cast:false}));
+  root.add(mesh(new THREE.CylinderGeometry(.073,.073,.03,32),M.bronzeInterior,6.5,CEIL-.015,3,{cast:false}));
+  for(let i=0;i<3;i++){
+    const a=2*Math.PI*i/3;
+    root.add(rod(M.bronzeInterior,[6.5,6.26,3],[6.5+.8*Math.cos(a),6.258,3+.8*Math.sin(a)],.003,.003,{cast:false}));
+  }
 
-  // dining
-  root.add(mesh(rbox(3.2, 0.05, 1.1, 0.018), M.oak, 6.5, FL + 0.745, 3.0));
-  root.add(mesh(rbox(3.0, 0.03, 0.94, 0.01), M.walnut, 6.5, FL + 0.708, 3.0));
-  for (const x of [5.45, 7.55]) {
-    root.add(mesh(rbox(0.08, 0.69, 0.78, 0.012), M.walnut, x, FL + 0.345, 3.0));
-    root.add(mesh(rbox(0.14, 0.02, 0.86, 0.006), M.bronzeInterior, x, FL + 0.012, 3.0, { cast: false }));
-  }
-  root.add(mesh(rbox(2.1, 0.09, 0.05, 0.01), M.walnut, 6.5, FL + 0.6, 3.0));
-  // every chair turns its back away from the table, tucked in ready to sit at
-  const seats = [
-    [5.4, 2.14, Math.PI], [6.5, 2.14, Math.PI], [7.6, 2.14, Math.PI],
-    [5.4, 3.86, 0], [6.5, 3.86, 0], [7.6, 3.86, 0],
-    [4.62, 3.0, -Math.PI / 2], [8.38, 3.0, Math.PI / 2],
-  ];
-  for (const [x, z, r] of seats) {
-    const ch = diningChair(M);
-    ch.position.set(x, FL, z);
-    ch.rotation.y = r;
-    root.add(ch);
-  }
-  // pendant: a shallow linen drum
-  const shade = mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.32, 64, 1, true), M.pendantShade, 6.5, FL + 2.05, 3.0, { cast: false });
-  root.add(shade);
-  root.add(mesh(new THREE.CylinderGeometry(0.005, 0.005, 1.2, 6), M.bronzeInterior, 6.5, FL + 2.8, 3.0, { cast: false }));
   const pendantLight = new THREE.PointLight(0xffc68a, 0, 8, 2);
   pendantLight.position.set(6.5, FL + 1.9, 3.0);
   root.add(pendantLight);
@@ -497,9 +470,9 @@ export function createInterior(M) {
   }
 
   // potted olive inside the glass corner and a tall plant by the west glazing
-  const pot = vase(M, M.terracotta, 0.62, 0.36);
-  pot.position.set(9.5, FL, -2.7);
-  root.add(pot);
+  root.add(object('potted_plant_01',1.95,9.5,FL+.02,-2.7));
+  root.add(object('potted_plant_01',1.62,-8.13,FL+.02,-2.62,1.84));
+  root.add(object('potted_plant_02',.846,-7.77,FL+.02,-1.91,.54));
 
   // sheer curtains along the sea glazing, on a bronze track: two panels that draw in
   // from the ends and meet at the door, gathering into pleats as they open
@@ -530,22 +503,20 @@ export function createInterior(M) {
 
   // furniture is static: collapse ~120 parts into one draw per material
   drapes.push(...lower.drapes);
-  mergeStatic(root, [...flames, ...drapes, lower.mirror]);
+  mergeStatic(root, [...flames, ...drapes, lower.mirror, ...lower.suites]);
 
   const outdoorOlivePos = new THREE.Vector3(9.5, FL + 0.6, -2.7);
 
   function update(env, time) {
-    fireUniforms.uTime.value = time;
-    const flick = 0.85 + 0.15 * Math.sin(time * 11.0) * Math.sin(time * 7.3 + 1.0);
-    fireUniforms.uIntensity.value = env.fire;
-    fireLight.intensity = env.fire * 14 * flick;
+    fire.update(time,env.fire);
     const lux = env.interior;
-    livingLight.intensity = lux * 40;
-    pendantLight.intensity = lux * 14;
+    livingLight.intensity = lux * 3.4;
+    pendantLight.intensity = lux * 4.7;
     M.lightStrip.emissiveIntensity = lux * 3.2;
-    M.pendantShade.emissiveIntensity = lux * 1.4;
+    M.pendantShade.emissiveIntensity = lux * 1.1;
+    M.diffuser.emissiveIntensity = lux * 3.2;
     // gathered at the ends when open, drawn across when closed
-    drapes.forEach((d) => { d.scale.x = 0.075 + 0.925 * env.veil; });
+    drapes.forEach((d) => { d.scale.x = 0.127 + 0.873 * env.veil; });
   }
 
   return { root, update, outdoorOlivePos, flames, lower };

@@ -472,8 +472,9 @@ export function initPage({ filmEnd, onReadyStills, onReadySwatches, onDay = () =
   const frameIn = (frame) => {
     const split = frameSplits.get(frame);
     if (!split) return;
-    gsap.fromTo(split.lines, { yPercent: 110 }, { yPercent: 0, duration: 1.3, ease: EASE, stagger: 0.09, overwrite: true });
-    gsap.fromTo($$('p, .spec li, .stats > div, .frame__cta', frame), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.06, delay: 0.15, overwrite: true });
+    if(split.lines.length)gsap.fromTo(split.lines, { yPercent: 110 }, { yPercent: 0, duration: 1.3, ease: EASE, stagger: 0.09, overwrite: true });
+    const details=$$('p, .spec li, .stats > div, .frame__cta', frame);
+    if(details.length)gsap.fromTo(details, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.06, delay: 0.15, overwrite: true });
   };
 
   return { heroIn, frameIn };

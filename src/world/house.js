@@ -71,7 +71,9 @@ export function createHouse(M) {
     g.add(box(bx0 + 14, by1 - by0, 0.3, M.limestone, (-14 + bx0) / 2, (by0 + by1) / 2, -5.85));
     g.add(box(14 - bx1, by1 - by0, 0.3, M.limestone, (bx1 + 14) / 2, (by0 + by1) / 2, -5.85));
     const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2, bw = bx1 - bx0, bh = by1 - by0;
-    g.add(box(bw, bh, 0.04, M.glassDark, cx, cy, -5.72, 0.004));
+    const glazing = box(bw, bh, 0.04, M.glassDark, cx, cy, -5.72, 0.004);
+    glazing.castShadow = false;
+    g.add(glazing);
     g.add(box(bw, 0.05, 0.1, M.bronze, cx, by1 - 0.025, -5.76, 0.006));
     g.add(box(bw, 0.05, 0.1, M.bronze, cx, by0 + 0.025, -5.76, 0.006));
     for (let i = 0; i <= 8; i++) g.add(box(0.05, bh, 0.09, M.bronze, bx0 + i * 2.5, cy, -5.77, 0.006));
@@ -98,7 +100,7 @@ export function createHouse(M) {
   // 4 — Hearth mass: the chimney that rises through the roof.
   {
     const g = new THREE.Group();
-    g.add(box(1.8, 6.15, 2.5, M.limestone));
+    g.add(box(1.8, 6.15, 2.5, M.hearthStone));
     add('hearth', g, new THREE.Vector3(-8.1, 7.125, 5.75),
       { pos: new THREE.Vector3(3, 20.15, 2), quat: q(0, -20, 0), spin: 1.1 }, [0.74, 1.0]);
   }
@@ -161,7 +163,7 @@ export function createHouse(M) {
     // front (sea) elevation, z = -4 relative to world; group centre (1, FL + H/2, 2)
     const zF = -6, x0 = -10;
     for (let k = 0; k < 8; k++) {
-      const pane = box(2.46, H - 0.12, 0.03, M.glass, x0 + 1.25 + k * 2.5, 0, zF);
+      const pane = box(2.46, H - 0.12, 0.03, M.seaGlass, x0 + 1.25 + k * 2.5, 0, zF);
       pane.castShadow = false;
       if (k === 4) {
         door = pane;
@@ -182,7 +184,7 @@ export function createHouse(M) {
     for (let k = 1; k <= 4; k++) pav.add(box(0.12, H, 0.06, M.bronze, 10, 0, -6 + k * 3));
     pav.add(box(0.16, 0.08, 12, M.bronze, 10, H / 2 - 0.04, 0));
     // back wall, interior face travertine
-    pav.add(box(20, H, 0.35, M.travertine, 0, 0, 6.175));
+    pav.add(box(20, H, 0.35, M.accentWall, 0, 0, 6.175, .001));
     add('pavilion', pav, new THREE.Vector3(1, FL + H / 2, 2),
       { pos: new THREE.Vector3(3, 12.125, 2), quat: q(0, -8, 0), spin: -0.5 }, [0.4, 0.72]);
   }
@@ -219,7 +221,7 @@ export function createHouse(M) {
     // ground the roof reads as one thin bronze line over a band of shadow
     const W = 27.5, D = 19.5, T = 0.55;
     const core = new THREE.Mesh(bevelled(W - 0.24, 0.45, D - 0.24, 0.02),
-      [M.render, M.render, M.render, M.oak, M.render, M.render]);
+      [M.render, M.render, M.render, M.soffit, M.render, M.render]);
     core.position.y = -T / 2 + 0.225;
     core.castShadow = core.receiveShadow = true;
     g.add(core);
@@ -237,7 +239,7 @@ export function createHouse(M) {
   }
 
   // one draw per material per mass; the sliding door stays separate so it can move
-  for (const p of pieces) mergeStatic(p.group, p.name === 'pavilion' ? [door] : []);
+  for (const p of pieces) mergeStatic(p.group, p.name === 'pavilion' ? [door] : p.name === 'pool' ? [poolWater] : []);
 
   // Sculpture: an exploded axonometric of the house itself. Every mass keeps
   // its true plan position and is lifted apart in layers, joined to where it

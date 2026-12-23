@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { auraPatch } from './materials.js';
 import { snapshot } from '../core/snapshot.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
@@ -39,7 +40,7 @@ export function renderSamples(renderer, M, envMap, { width = 640, height = 800 }
   const prevTone = renderer.toneMapping;
 
   for (const [name, cfg] of Object.entries(SAMPLES)) {
-    const tx = M.textures[name];
+    const tx = M.maps(name);
     const [w, h, d] = cfg.size;
     const geo = new RoundedBoxGeometry(w, h, d, 3, Math.min(0.012, d * 0.4));
     const uv = geo.attributes.uv;
@@ -48,9 +49,10 @@ export function renderSamples(renderer, M, envMap, { width = 640, height = 800 }
     const k = cfg.view / w;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * ((w * k) / cfg.tile), uv.getY(i) * ((h * k) / cfg.tile));
     const mat = new THREE.MeshStandardMaterial({
-      map: tx.map, normalMap: tx.normalMap, roughnessMap: tx.roughnessMap,
+      aoMap:tx.aoMap, map: tx.map, normalMap: tx.normalMap, roughnessMap: tx.roughnessMap,
       roughness: 1, metalness: cfg.metal, color: cfg.color ?? 0xffffff, envMapIntensity: cfg.metal ? 1.4 : 1,
     });
+    auraPatch(mat,{mode:'none'});
     const slab = new THREE.Mesh(geo, mat);
     slab.rotation.set(-0.06, -0.32, 0.0);
     scene.add(slab);

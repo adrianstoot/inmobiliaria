@@ -1,4 +1,9 @@
 import * as THREE from 'three';
+import { mergeStatic } from '../core/merge.js';
+import { object } from './library.js';
+import { relief } from './relief.js';
+import { dressBed, amenities } from './textiles.js';
+import { auraPatch,metricUV } from './materials.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { mesh, boxG, rbox, cushion, tube, leg, loungeChair, vase, rod, bar, stitches, reeded, drape } from './interior.js';
 import { FL } from './house.js';
@@ -32,6 +37,9 @@ function pendant(M, x, y, z) {
   const g = new THREE.Group();
   g.add(mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.2, 32, 1, true), M.pendantShade, x, y, z, quiet));
   g.add(mesh(new THREE.CylinderGeometry(0.004, 0.004, FL + 3.45 - y, 6), M.bronzeInterior, x, (y + FL + 3.45) / 2, z, quiet));
+  g.add(mesh(new THREE.CylinderGeometry(.049,.049,.022,32),M.bronzeInterior,x,FL+3.439,z,quiet));
+  g.add(mesh(new THREE.CylinderGeometry(.127,.127,.006,32),M.diffuser,x,y-.078,z,quiet));
+  g.add(mesh(new THREE.CylinderGeometry(.11,.11,.004,32),M.bronzeInterior,x,y+.099,z,quiet));
   return g;
 }
 
@@ -40,9 +48,21 @@ export function buildKitchen(root, M) {
   // ---- the wall: a walnut bank with two tall columns and a stone-lined niche
   const backZ = 7.675, depth = 0.65;
   const fronts = (x0, x1, y0, y1, count) => {
-    root.add(mesh(rbox(x1 - x0, y1 - y0, depth, 0.008), M.walnut, (x0 + x1) / 2, y + (y0 + y1) / 2, backZ));
-    const w = (x1 - x0) / count;
-    for (let i = 1; i < count; i++) root.add(mesh(boxG(0.006, y1 - y0 - 0.02, 0.008), M.basalt, x0 + i * w, y + (y0 + y1) / 2, backZ - depth / 2 - 0.001, quiet));
+    const w=(x1-x0)/count;
+    const h=y1-y0;
+    const bottom=y0<.1;
+    const mid=y+y0+h/2;
+    const faceZ=backZ-depth/2;
+    // Carcass, recessed plinth and individually eased doors. Leave a
+    // true 3.5 mm reveal so the edge catches highlights when walked past.
+    root.add(mesh(rbox(x1-x0-.006,h-(bottom?.074:.009),depth-.029,.004),M.walnut,(x0+x1)/2,mid+(bottom?.037:0),backZ+.0145));
+    if(bottom)root.add(mesh(boxG(x1-x0-.084,.074,depth-.115),M.basalt,(x0+x1)/2,y+y0+.037,backZ+.055));
+    for(let i=0;i<count;i++){
+      const x=x0+w*(i+.5);
+      const offset=bottom?.075:.004;
+      root.add(mesh(rbox(w-.0035,h-offset-.003,.027,.0023),M.walnut,x,mid+offset/2,faceZ+.0135));
+      if(i)root.add(mesh(boxG(.008,h-offset,.006),M.basalt,x-w/2,mid+offset/2,faceZ+.026,quiet));
+    }
   };
   fronts(6.6, 8.0, 0.02, 3.0, 2); // tall columns, one holding the oven
   fronts(8.0, 11.0, 0.02, 0.88, 4); // base units
@@ -52,14 +72,14 @@ export function buildKitchen(root, M) {
   for (const x of [6.95, 7.65]) root.add(mesh(rbox(0.014, 0.6, 0.018, 0.004), M.bronzeInterior, x + (x < 7.3 ? 0.28 : -0.28), y + 1.1, backZ - depth / 2 - 0.012, quiet));
   // oven: blackened steel and glass, set into the second column
   root.add(mesh(rbox(0.6, 0.6, 0.012, 0.004), M.steel, 7.65, y + 1.42, backZ - depth / 2 - 0.004, quiet));
-  root.add(mesh(boxG(0.5, 0.36, 0.006), M.soot, 7.65, y + 1.38, backZ - depth / 2 - 0.012, quiet));
+  root.add(mesh(boxG(0.5, 0.36, 0.006), M.ovenGlass, 7.65, y + 1.38, backZ - depth / 2 - 0.012, quiet));
   root.add(mesh(rbox(0.5, 0.012, 0.02, 0.004), M.bronzeInterior, 7.65, y + 1.62, backZ - depth / 2 - 0.02, quiet));
   // worktop and splashback in one run of travertine, lit from under the wall units
-  root.add(mesh(rbox(3.0, 0.04, 0.67, 0.006), M.travertine, 9.5, y + 0.9, backZ - 0.01));
-  root.add(mesh(boxG(3.0, 0.7, 0.02), M.wallTravertine, 9.5, y + 1.27, 7.98, quiet));
+  root.add(mesh(rbox(3.0, 0.04, 0.67, 0.006), M.counter, 9.5, y + 0.9, backZ - 0.01));
+  root.add(mesh(boxG(3.0, 0.7, 0.02), M.counter, 9.5, y + 1.27, 7.98, quiet));
   root.add(mesh(boxG(2.9, 0.012, 0.02), M.lightStrip, 9.5, y + 1.612, 7.62, { cast: false, receive: false }));
   // induction hob
-  root.add(mesh(rbox(0.72, 0.006, 0.48, 0.002), M.soot, 9.5, y + 0.922, backZ - 0.03, quiet));
+  root.add(mesh(rbox(0.72, 0.006, 0.48, 0.002), M.ovenGlass, 9.5, y + 0.922, backZ - 0.03, quiet));
   // on the worktop: oil and salt, a board, a stack of bowls
   root.add(mesh(rbox(0.42, 0.024, 0.28, 0.006), M.oak, 10.45, y + 0.932, 7.72, quiet));
   const jar = vase(M, M.ceramicDark, 0.2, 0.05); jar.position.set(8.5, y + 0.92, 7.78); root.add(jar);
@@ -67,16 +87,43 @@ export function buildKitchen(root, M) {
 
   // ---- the island: a travertine waterfall around a walnut core
   const ix = 8.7, iz = 6.15, iw = 3.0, id = 0.9, top = 0.92;
-  root.add(mesh(rbox(iw - 0.2, top - 0.1, id - 0.14, 0.008), M.walnut, ix, y + (top - 0.04) / 2 + 0.02, iz));
-  root.add(mesh(rbox(iw, 0.05, id, 0.008), M.travertine, ix, y + top, iz));
-  for (const sx of [-1, 1]) root.add(mesh(rbox(0.05, top, id, 0.008), M.travertine, ix + (sx * (iw - 0.05)) / 2, y + top / 2, iz));
+  root.add(mesh(rbox(iw-.29,.054,id-.238,.004),M.basalt,ix,y+.046,iz));
+  root.add(mesh(rbox(iw-.2,.68,id-.14,.008),M.walnut,ix,y+.41,iz));
+  root.add(mesh(rbox(iw-.2,.16,.297,.004),M.walnut,ix,y+.82,iz-.228));
+  for(const [w,x] of [[1.63,-.585],[.534,1.133]]) root.add(mesh(boxG(w,.16,.46),M.walnut,ix+x,y+.82,iz+.15));
+  const sinkX=ix+.55,sinkZ=iz+.12;
+  const slab=new THREE.Shape();
+  slab.moveTo(-1.5,-.45);slab.lineTo(1.5,-.45);slab.lineTo(1.5,.45);slab.lineTo(-1.5,.45);slab.closePath();
+  const hole=new THREE.Path();
+  hole.moveTo(.24,-.31);hole.lineTo(.24,.07);hole.lineTo(.86,.07);hole.lineTo(.86,-.31);hole.closePath();
+  slab.holes.push(hole);
+  const slabGeo=new THREE.ExtrudeGeometry(slab,{depth:.044,bevelSegments:3,bevelSize:.003,bevelThickness:.003,curveSegments:2});
+  slabGeo.rotateX(-Math.PI/2);
+  root.add(mesh(metricUV(slabGeo),M.counter,ix,y+top-.022,iz));
+  for (const sx of [-1, 1]) root.add(mesh(rbox(0.05, top, id, 0.008), M.counter, ix + (sx * (iw - 0.05)) / 2, y + top / 2, iz));
   // sink and arched bronze tap, on the side that faces the wall
-  root.add(mesh(boxG(0.62, 0.006, 0.38), M.soot, ix + 0.55, y + top + 0.024, iz + 0.12, quiet));
+  root.add(mesh(rbox(.62,.012,.38,.005),M.steel,sinkX,y+.751,sinkZ,quiet));
+  for(const s of [-1,1]){
+    root.add(mesh(boxG(.62,.182,.009),M.steel,sinkX,y+.84,sinkZ+s*.188,quiet));
+    root.add(mesh(boxG(.009,.182,.38),M.steel,sinkX+s*.307,y+.84,sinkZ,quiet));
+  }
+  root.add(mesh(new THREE.CylinderGeometry(.036,.036,.004,36),M.soot,sinkX,y+.76,sinkZ,quiet));
   root.add(mesh(tube([[0, 0, 0], [0, 0.22, 0], [0.02, 0.33, 0.04], [0.07, 0.36, 0.13], [0.1, 0.3, 0.18]], 0.009), M.bronzeInterior, ix + 0.55, y + top + 0.025, iz - 0.2, quiet));
-  // a bowl of lemons
-  const bowl = vase(M, M.ceramic, 0.08, 0.17); bowl.position.set(ix - 0.75, y + top + 0.025, iz); root.add(bowl);
-  for (const [dx, dz, dy] of [[-0.05, 0.03, 0.09], [0.06, -0.02, 0.09], [0, -0.06, 0.1], [0.02, 0.06, 0.12]])
-    root.add(mesh(new THREE.SphereGeometry(0.045, 16, 12), M.terracotta, ix - 0.75 + dx, y + top + 0.025 + dy, iz + dz, quiet));
+  const tapY=y+top+.025;
+  root.add(mesh(new THREE.CylinderGeometry(.02,.024,.012,32),M.bronzeInterior,ix+.55,tapY+.005,iz-.2,quiet));
+  root.add(mesh(new THREE.CylinderGeometry(.016,.017,.089,32),M.bronzeInterior,ix+.55,tapY+.048,iz-.2,quiet));
+  root.add(rod(M.bronzeInterior,[ix+.55,tapY+.06,iz-.2],[ix+.582,tapY+.06,iz-.2],.013,.013,quiet));
+  root.add(rod(M.bronzeInterior,[ix+.582,tapY+.06,iz-.2],[ix+.582,tapY+.125,iz-.214],.004,.003,quiet));
+  const counter = tapY;
+  root.add(object('wooden_bowl_01', .102, ix - .75, counter, iz, .3,-1,M.ceramicDark));
+  for (const [dx,dz,dy,angle] of [[-.058,.022,.023,.8],[.052,-.015,.026,-.6],[-.008,-.064,.04,1],[.008,.038,.084,2]])
+    root.add(object('lemon',.09,ix-.75+dx,counter+dy,iz+dz,angle));
+  root.add(object('ceramic_vase_04',.266,10.48,y+.944,7.73,-.6));
+  root.add(object('potted_plant_02',.36,8.225,y+.92,7.65));
+  for(let i=0;i<4;i++){
+    const dial=mesh(new THREE.CylinderGeometry(.019,.019,.016,24),M.bronzeInterior,7.47+i*.12,y+1.655,7.328,quiet);
+    dial.rotation.x=Math.PI/2;root.add(dial);
+  }
   // stools along the side that faces the room
   for (const x of [7.9, 8.7, 9.5]) {
     const s = stool(M);
@@ -107,7 +154,7 @@ function bedroom(root, M, r, drapes) {
 
   // headboard: three horizontal channels of boucle, wider than the bed
   for (let i = 0; i < 3; i++) {
-    const strip = mesh(cushion(3.5, 0.095, 0.3, 0.018, 0.042, { wrinkle: 0.0012 }), M.boucleDark, c, 0.56 + i * 0.3, 4.37, quiet);
+    const strip = mesh(cushion(3.5, .127, .299, .021, .062, { wrinkle: .0024 }), M.boucleDark, c, 0.69 + i * 0.3, 4.37, quiet);
     strip.rotation.x = -Math.PI / 2;
     root.add(strip);
   }
@@ -118,23 +165,7 @@ function bedroom(root, M, r, drapes) {
   for (const [w, d, dx, dz] of [[1.8, 0.02, 0, -0.96], [0.02, 1.9, -0.88, -0.02], [0.02, 1.9, 0.88, -0.02]])
     root.add(mesh(boxG(w, 0.012, d), M.roomGlow, c + dx, 0.042, z + dz, { cast: false, receive: false }));
   root.add(mesh(cushion(1.96, 0.24, 2.1, 0.012, 0.05, { wrinkle: 0.001 }), M.linenSheet, c, 0.38, z, quiet));
-  // duvet in washed linen, turned back at the top, softly uneven
-  root.add(mesh(cushion(2.06, 0.11, 1.62, 0.03, 0.05, { wrinkle: 0.0065, puff: 0.012 }), M.linenSheet, c, 0.54, z - 0.26, quiet));
-  root.add(mesh(cushion(2.08, 0.05, 0.34, 0.012, 0.024, { wrinkle: 0.004 }), M.linenSheet, c, 0.615, z + 0.42, quiet));
-  // a charcoal throw across the foot, falling over the sides
-  root.add(mesh(cushion(2.12, 0.028, 0.62, 0.004, 0.012, { wrinkle: 0.0035 }), M.linenCharcoal, c, 0.615, z - 0.64, quiet));
-  for (const sx of [-1, 1]) root.add(mesh(cushion(0.028, 0.3, 0.62, 0.002, 0.012, { wrinkle: 0.002, puff: 0.003 }), M.linenCharcoal, c + sx * 1.06, 0.47, z - 0.64, quiet));
-  // pillows: sleeping pillows, then square linen, then one long leather bolster
-  const pillow = (w, d, mat, x, y, zz, rx, ry = 0, rz = 0, t = 0.15) => {
-    const p = mesh(cushion(w, t, d, 0.055, 0.06, { wrinkle: 0.003 }), mat, x, y, zz, quiet);
-    p.rotation.set(rx, ry, rz);
-    root.add(p);
-  };
-  for (const sx of [-1, 1]) {
-    pillow(0.76, 0.5, M.linenSheet, c + sx * 0.47, 0.76, 4.1, 1.28, 0, sx * 0.02);
-    pillow(0.52, 0.52, M.linenClay, c + sx * 0.5, 0.74, 3.94, 1.12, 0, sx * -0.04);
-  }
-  pillow(0.72, 0.26, M.cognac, c, 0.68, 3.74, 1.05, 0, 0, 0.13);
+  dressBed(root, M, c, r.n);
 
   for (const sx of [-1, 1]) {
     const n = c + sx * 1.36;
@@ -144,9 +175,9 @@ function bedroom(root, M, r, drapes) {
     root.add(mesh(rbox(0.2, 0.024, 0.14, 0.004), M.linenClay, n - 0.06, 0.543, 4.25, quiet));
     root.add(mesh(rbox(0.18, 0.018, 0.13, 0.004), M.linenCharcoal, n - 0.06, 0.564, 4.25, quiet));
     // a glass globe on a bronze stem, dropped from the ceiling
-    root.add(rod(M.bronzeInterior, [n, C, 4.25], [n, 1.44, 4.25], 0.004, 0.004, quiet));
-    root.add(mesh(new THREE.SphereGeometry(0.095, 32, 24), M.roomShade, n, 1.35, 4.25, { cast: false, receive: false }));
-    root.add(mesh(new THREE.CylinderGeometry(0.02, 0.026, 0.03, 16), M.bronzeInterior, n, 1.45, 4.25, quiet));
+    root.add(rod(M.bronzeInterior, [n, C, 4.08], [n, 1.44, 4.08], 0.004, 0.004, quiet));
+    root.add(mesh(new THREE.SphereGeometry(0.095, 32, 24), M.roomShade, n, 1.35, 4.08, { cast: false, receive: false }));
+    root.add(mesh(new THREE.CylinderGeometry(0.02, 0.026, 0.03, 16), M.bronzeInterior, n, 1.45, 4.08, quiet));
   }
 
   // rug, and a long bench with a stitched channelled top on a bronze frame
@@ -184,18 +215,14 @@ function bedroom(root, M, r, drapes) {
   root.add(mesh(rbox(s1 - s0, 0.36, 0.52, 0.008), M.walnut, sc, 0.22, -1.43, quiet));
   root.add(mesh(boxG(s1 - s0 - 0.04, 0.012, 0.015), M.roomGlow, sc, 0.044, -1.165, { cast: false, receive: false }));
   root.add(mesh(cushion(s1 - s0, 0.1, 0.54, 0.018, 0.035, { wrinkle: 0.0018 }), M.linenClay, sc, 0.45, -1.42, quiet));
-  const seatPillow = (x, mat) => {
-    const p = mesh(cushion(0.46, 0.12, 0.46, 0.05, 0.05, { wrinkle: 0.003 }), mat, x, 0.72, -1.55, quiet);
-    p.rotation.x = Math.PI / 2 - 0.22;
-    root.add(p);
-  };
-  seatPillow(s1 - 0.4, M.linenSheet);
-  seatPillow(s1 - 0.82, M.linenCharcoal);
+  for(const [x,mat,part,angle] of [[s1-.43,M.linenSheet,1,.04],[s1-.85,M.linenCharcoal,0,.51]]){
+    root.add(object('throw_pillows_01',.445,x,.488,-1.47,angle,part,mat));
+  }
 
   // ---- the reading corner: lounge chair, a round table, a slim standing lamp
-  const chair = loungeChair(M);
+  const chair = object('modern_arm_chair_01',.86);
   chair.position.set(r.chairAt, 0.02, -0.45);
-  chair.rotation.y = -0.72;
+  chair.rotation.y = 0.72;
   chair.traverse((o) => { o.castShadow = false; });
   root.add(chair);
   const tx = r.chairAt + 0.02, tz = 0.5;
@@ -209,8 +236,7 @@ function bedroom(root, M, r, drapes) {
 
   // ---- a large canvas on the side wall, slim-framed
   const cz = 1.3, side = r.x1 - (r.n < 4 ? 0.085 : 0.03);
-  root.add(mesh(boxG(0.03, 1.2, 1.9), M.art, side - 0.02, 1.62, cz, quiet));
-  root.add(mesh(boxG(0.022, 1.24, 1.94), M.bronzeInterior, side - 0.012, 1.62, cz, quiet));
+  relief(root,M,side-.014,1.62,cz,-Math.PI/2,1.67,1.377,r.n+1);
 
   // recessed downlights
   for (const [ldx, ldz] of [[-1.2, 0.8], [1.2, 0.8]]) {
@@ -265,9 +291,16 @@ function bathroom(root, M, r) {
   root.add(mesh(rbox(1.76, 0.035, 0.52, 0.006), M.slab, vx, 0.81, vz, quiet));
   root.add(mesh(boxG(1.6, 0.01, 0.015), M.roomGlow, vx, 0.48, vz - 0.14, { cast: false, receive: false }));
   const basinProfile = [[0, 0.82], [0.13, 0.82], [0.18, 0.86], [0.21, 0.925], [0.205, 0.93], [0.19, 0.925], [0.16, 0.87], [0.1, 0.845], [0, 0.84]].map(([x, y]) => new THREE.Vector2(x, y));
-  root.add(mesh(new THREE.LatheGeometry(basinProfile, 48), M.solid, vx, 0, vz + 0.02, quiet));
-  root.add(rod(M.bronzeInterior, [vx, 1.03, z1 - 0.01], [vx, 1.03, vz + 0.1], 0.0085, 0.0085, quiet));
-  for (const sx of [-1, 1]) root.add(rod(M.bronzeInterior, [vx + sx * 0.18, 1.03, z1 - 0.01], [vx + sx * 0.18, 1.03, z1 - 0.06], 0.012, 0.012, quiet));
+  root.add(mesh(new THREE.LatheGeometry(basinProfile, 48), M.slabDark, vx, 0, vz + 0.02, quiet));
+  root.add(mesh(tube([[0,.01,.0],[0,.01,-.181],[0,.002,-.23],[0,-.045,-.236]],.013),M.bronzeInterior,vx,1.059,z1-.012,quiet));
+  for (const dx of [-.145,0,.145]){
+    root.add(rod(M.bronzeInterior,[vx+dx,1.069,z1-.01],[vx+dx,1.069,z1-.024],.033,.033,quiet));
+    if(dx){
+      root.add(rod(M.bronzeInterior,[vx+dx,1.069,z1-.024],[vx+dx,1.069,z1-.072],.019,.02,quiet));
+      root.add(rod(M.bronzeInterior,[vx+dx,1.07,z1-.061],[vx+dx,1.119,z1-.061],.004,.004,quiet));
+    }
+  }
+  root.add(mesh(new THREE.CylinderGeometry(.025,.025,.006,32),M.bronzeInterior,vx,.845,vz+.02,quiet));
   // round mirror with a halo of light behind it (the true reflection is in buildLowerLevel)
   const disc = mesh(new THREE.CircleGeometry(0.5, 64), M.mirror, vx, 1.68, z1 - 0.024, { cast: false, receive: false });
   disc.rotation.y = Math.PI;
@@ -346,7 +379,10 @@ export function buildLowerLevel(root, M) {
     wall(root, M, M.plaster, w0, LOWER.bathDoor[1], w1, bS);
     wall(root, M, M.plaster, w0, LOWER.bathDoor[0], w1, LOWER.bathDoor[1], LOWER.doorHead, C);
 
-    bedroom(root, M, r, drapes);
+    const suite=new THREE.Group();
+    suite.name='suite-'+r.n;
+    suite.userData.suite=r;
+    bedroom(suite, M, r, drapes);
     // the lobby: a reeded walnut wardrobe, and a tall glowing sconce opposite
     const robe = mesh(reeded(1.36, 2.2, 0.03, 0.008), M.walnut, r.pass[1] - 0.012, 1.12, 4.98, quiet);
     robe.rotation.y = -Math.PI / 2;
@@ -355,7 +391,10 @@ export function buildLowerLevel(root, M) {
     const sconceX = r.x0 + 0.075 + (i === 0 ? 0 : 0.03);
     root.add(mesh(rbox(0.05, 0.62, 0.09, 0.012), M.roomShade, sconceX + 0.02, 1.62, 5.8, { cast: false, receive: false }));
     root.add(mesh(rbox(0.018, 0.68, 0.12, 0.004), M.bronzeInterior, sconceX - 0.012, 1.62, 5.8, quiet));
-    bathroom(root, M, r);
+    bathroom(suite, M, r);
+    amenities(suite,M,r);
+    mergeStatic(suite,drapes);
+    root.add(suite);
     // the lobby's own light
     root.add(mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.006, 24), M.roomGlow, r.x0 + 0.8, C - 0.026, 5.8, { cast: false, receive: false }));
   });
@@ -465,8 +504,15 @@ export function buildLowerLevel(root, M) {
   const glassRail = (x0, z0, x1, z1) => {
     const horizontal = Math.abs(z1 - z0) < 0.01;
     const w = horizontal ? x1 - x0 : 0.014, d = horizontal ? 0.014 : z1 - z0;
-    root.add(mesh(boxG(w, 1.02, d), M.glass, (x0 + x1) / 2, FL + 0.53, (z0 + z1) / 2, quiet));
-    root.add(mesh(rbox(horizontal ? w : 0.05, 0.03, horizontal ? 0.05 : d, 0.006), M.bronzeInterior, (x0 + x1) / 2, FL + 1.05, (z0 + z1) / 2, quiet));
+    const leaves=horizontal?5:1;
+    const length=(horizontal?w:d)/leaves;
+    for(let i=0;i<leaves;i++){
+      const x=horizontal?x0+length*(i+.5):x0;
+      const z=horizontal?z0:z0+length*(i+.5);
+      root.add(mesh(boxG(horizontal?length-.006:.014,1.008,horizontal?.014:length-.006),M.glass,x,FL+.536,z,quiet));
+    }
+    root.add(mesh(rbox(horizontal?w:.04,.042,horizontal?.04:d,.003),M.bronzeInterior,(x0+x1)/2,FL+.041,(z0+z1)/2,quiet));
+    root.add(mesh(rbox(horizontal ? w : 0.035, 0.018, horizontal ? 0.035 : d, 0.006), M.bronzeInterior, (x0 + x1) / 2, FL + 1.05, (z0 + z1) / 2, quiet));
   };
   glassRail(S.x0, S.z0, S.x1, S.z0);
   glassRail(S.x0, S.z0, S.x0, S.z1);
@@ -478,13 +524,13 @@ export function buildLowerLevel(root, M) {
   near.position.set(0, -20, 0);
   fill.position.set(0, -20, 0);
   root.add(near, fill);
-  const roomLight = new THREE.Vector3(), target = new THREE.Vector3();
 
   // One true mirror, carried to whichever bathroom you are in, so it costs nothing
   // anywhere else. The other rooms are smoked bronze glass until you walk in.
   const mirror = new Reflector(new THREE.CircleGeometry(0.5, 64), {
-    textureWidth: 720, textureHeight: 720, clipBias: 0.003, color: 0xc9c6bf, multisample: 2,
+    textureWidth: matchMedia('(pointer:coarse)').matches?384:720, textureHeight: matchMedia('(pointer:coarse)').matches?384:720, clipBias: 0.003, color: 0xd7d5ce, multisample: 0,
   });
+  auraPatch(mirror.material,{mode:'reveal'});
   mirror.rotation.y = Math.PI;
   mirror.visible = false;
   mirror.userData.noAO = true;
@@ -492,11 +538,17 @@ export function buildLowerLevel(root, M) {
   // what lies outside the walls has no place in the reflection, and it is the costly part
   let outside = [];
   const reflect = mirror.onBeforeRender;
+  const lastMirror=new THREE.Matrix4().makeScale(0,0,0);
+  let mirrorAt=-Infinity;
   mirror.onBeforeRender = (...args) => {
+    const cam=args[2],now=performance.now();
+    if(cam.isCubeCamera||lastMirror.equals(cam.matrixWorld)&&now-mirrorAt<300)return;
+    lastMirror.copy(cam.matrixWorld);
+    mirrorAt=now;
     const was = outside.map((o) => o.visible);
     outside.forEach((o) => { o.visible = false; });
-    reflect.apply(mirror, args);
-    outside.forEach((o, i) => { o.visible = was[i]; });
+    try {reflect.apply(mirror, args)}
+    finally {outside.forEach((o, i) => { o.visible = was[i]; })}
   };
 
   function update(state, env, dt) {
@@ -506,29 +558,49 @@ export function buildLowerLevel(root, M) {
     mirror.visible = !!bath;
     if (bath) mirror.position.set(bath.bath[0] + 2, 1.68, LOWER.wallB[0] - 0.03);
     const k = 1 - Math.exp(-dt * 6);
-    const glow = inside ? 15 + 8 * env.interior : 0;
+    const glow = inside ? (bath ? 1.65 : 1.2) + 1.25 * env.interior : 0;
     near.intensity += (glow - near.intensity) * k;
-    fill.intensity += ((inside ? 4 : 0) - fill.intensity) * k;
+    fill.intensity += ((inside ? .28 : 0) - fill.intensity) * k;
     const on = inside ? 1 : 0;
     M.roomGlow.emissiveIntensity += (on * 3.4 - M.roomGlow.emissiveIntensity) * k;
     M.roomShade.emissiveIntensity += (on * 1.5 - M.roomShade.emissiveIntensity) * k;
     M.backlit.emissiveIntensity += (on * 0.62 - M.backlit.emissiveIntensity) * k;
-    M.plaster.emissiveIntensity += (on * 0.13 - M.plaster.emissiveIntensity) * k;
-    M.ceiling.emissiveIntensity += (on * 0.2 - M.ceiling.emissiveIntensity) * k;
+    M.plaster.emissiveIntensity += (on * 0.018 - M.plaster.emissiveIntensity) * k;
+    M.ceiling.emissiveIntensity += (on * 0.026 - M.ceiling.emissiveIntensity) * k;
     if (!inside) return;
     // the middle of whichever room you are in
     let cx = state.x, cz = 8.4;
     if (state.z < LOWER.wallA[0]) {
       const r = LOWER_ROOMS.find((q) => state.x <= q.x1) || LOWER_ROOMS[3];
-      cx = (r.x0 + r.x1) / 2; cz = 1.4;
+      // Warm spill from the two linen reading pendants, independent
+      // of the daylight entering through the opposite opening.
+      near.position.set(r.bedAt-1.36,1.278,4.074);
+      fill.position.set(r.bedAt+1.36,1.278,4.074);
+      near.intensity=.155+env.interior*.37;
+      fill.intensity=.123+env.interior*.30;
+      near.color.setHex(0xffbf86);
+      fill.color.setHex(0xffc28a);
+      return;
+    } else if(state.z>=LOWER.wallB[0]){
+      near.position.set(13.68,2.77,8.23);
+      fill.position.set(-6.48,2.64,8.37);
+      near.intensity=1.16;
+      fill.intensity=.94;
+      near.color.setHex(0xffd5a5);
+      fill.color.setHex(0xffdbac);
+      return;
     } else if (state.z < LOWER.wallB[0]) {
       const r = LOWER_ROOMS.find((q) => state.x <= q.x1) || LOWER_ROOMS[3];
       cx = state.x > r.pass[1] ? (r.bath[0] + r.bath[1]) / 2 : (r.pass[0] + r.pass[1]) / 2; cz = 5.8;
     }
-    target.set(cx, C - 0.5, cz);
-    roomLight.lerp(target, 1 - Math.exp(-dt * 8));
-    near.position.copy(roomLight);
-    fill.position.set(state.x, 2.3, state.z);
+    near.color.setHex(0xffdcb4);
+    fill.color.setHex(0xffe4c4);
+    // Fixed ceiling luminaire and wall wash. Never drag a light through a
+    // partition on a plan jump, or attach a highlight to the visitor.
+    near.position.set(cx, C - .32, cz);
+    fill.position.set(bath?bath.bath[0]+2:cx, bath?1.79:2.33, bath?6.58:5.11);
+    fill.color.setHex(bath?0xffead5:0xffe4c4);
   }
-  return { update, mirror, drapes, setOutside: (list) => { outside = list; } };
+  const suites=root.children.filter(c=>c.userData.suite);
+  return { update, mirror, drapes, suites, setOutside: (list) => { outside = list; } };
 }

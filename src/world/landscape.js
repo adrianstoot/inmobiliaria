@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
 import { auraPatch } from './materials.js';
+import { shorelineGLSL } from './panorama.js';
 
 // A limestone headland. The plateau sits at y = 0, the sea at SEA = -34.
 // The house occupies x -10…18, z -9…16 and cantilevers past the cliff edge
@@ -8,6 +9,7 @@ import { auraPatch } from './materials.js';
 // point of a promontory from the water.
 
 export const SEA = -34;
+export const scenery={value:null}
 const simplex = new SimplexNoise({ random: mulberry(7) });
 function mulberry(a) {
   return () => {
@@ -53,7 +55,9 @@ export function heightAt(x, z) {
 }
 
 const TRIPLANAR_PARS = /* glsl */ `
-uniform sampler2D tRock; uniform sampler2D tRockN; uniform sampler2D tGround; uniform sampler2D tGroundN;
+${shorelineGLSL}
+uniform sampler2D tCoast;
+uniform sampler2D tRockARM,tGroundARM; uniform sampler2D tRock; uniform sampler2D tRockN; uniform sampler2D tGround; uniform sampler2D tGroundN;
 varying vec3 vWN;
 `;
 
@@ -67,7 +71,10 @@ float macro = auraFbm(P * 0.012) ;
 float macro2 = auraFbm(P * 0.045 + 7.0);
 rock *= mix(0.78, 1.12, macro) * mix(0.9, 1.06, macro2);
 rock = mix(rock, rock * vec3(1.05, 0.95, 0.85), smoothstep(0.55, 0.75, macro2) * 0.6);
-vec3 gr = texture2D(tGround, P.xz / 8.0).rgb * mix(vec3(1.0), texture2D(tGround, P.xz / 61.0).rgb * 1.7, 0.5);
+vec2 groundUV=P.xz*.147+vec2(.13*macro2,.19*macro);
+vec2 groundB=mat2(.717,.697,-.697,.717)*groundUV*.61;
+vec3 gr=mix(texture2D(tGround,groundUV).rgb,texture2D(tGround,groundB).rgb,smoothstep(.22,.74,macro2));
+gr*=vec3(1.07,1.16,.90)*mix(.69,1.22,macro);
 float flatness = smoothstep(0.62, 0.88, wn.y);
 float plateau = smoothstep(-9.0, -2.0, P.y);
 float g = flatness * mix(0.35, 1.0, plateau);
@@ -76,13 +83,16 @@ vec3 terr = mix(rock, gr, g);
 terr *= mix(1.0, 0.45, wet);
 diffuseColor.rgb = terr;
 vec3 tnX = texture2D(tRockN, P.zy * RS).xyz * 2.0 - 1.0;
-vec3 tnY = mix(texture2D(tRockN, P.xz * RS).xyz, texture2D(tGroundN, P.xz / 8.0).xyz, g) * 2.0 - 1.0;
+vec3 tnY = mix(texture2D(tRockN, P.xz * RS).xyz, mix(texture2D(tGroundN,groundUV).xyz,texture2D(tGroundN,groundB).xyz,smoothstep(.22,.74,macro2)), g) * 2.0 - 1.0;
 vec3 tnZ = texture2D(tRockN, P.xy * RS).xyz * 2.0 - 1.0;
 tnX = vec3(tnX.xy + wn.zy, abs(tnX.z) * wn.x);
 tnY = vec3(tnY.xy + wn.xz, abs(tnY.z) * wn.y);
 tnZ = vec3(tnZ.xy + wn.xy, abs(tnZ.z) * wn.z);
 vec3 triN = normalize(tnX.zyx * bw.x + tnY.xzy * bw.y + tnZ.xyz * bw.z);
-float terrRough = mix(0.92, 0.98, g) - wet * 0.5;
+vec2 rockAR=texture2D(tRockARM,(bw.x>bw.z?P.zy:P.xy)*RS).rg;
+vec2 arm=mix(rockAR,texture2D(tGroundARM,groundUV).rg,g);
+diffuseColor.rgb*=mix(.48,1.,arm.x);
+float terrRough = max(mix(.29,.81,g),arm.y - wet * 0.39);
 `;
 
 export function triplanarMaterial(M) {
@@ -91,12 +101,26 @@ export function triplanarMaterial(M) {
   mat.customProgramCacheKey = () => 'aura-terrain';
   mat.onBeforeCompile = (sh, r) => {
     prev(sh, r);
-    sh.uniforms.tRock = { value: M.textures.rock.map };
-    sh.uniforms.tRockN = { value: M.textures.rock.normalMap };
-    sh.uniforms.tGround = { value: M.textures.ground.map };
-    sh.uniforms.tGroundN = { value: M.textures.ground.normalMap };
+    sh.uniforms.tCoast=scenery
+    const update=()=>{
+      for(const [name,id] of [['tRock','rock'],['tGround','ground']]){
+        const maps=M.maps(id)
+        for(const [suffix,slot] of [['','map'],['N','normalMap'],['ARM','roughnessMap']]){
+          const u=sh.uniforms[name+suffix]??={value:null}
+          u.value=maps[slot]
+        }
+      }
+    }
+    update()
+    M.bindings.add(update)
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWN;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWN; uniform sampler2D tRockARM;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifndef USE_INSTANCING
+          float cliff=(1.-smoothstep(-6.,-1.6,position.y))*(1.-smoothstep(.42,.93,normal.y));
+          vec2 tc=abs(normal.x)>abs(normal.z)?position.zy:position.xy;
+          transformed+=normal*(texture2D(tRockARM,tc/24.).b-.5)*.51*cliff;
+        #endif`)
       .replace(
         '#include <beginnormal_vertex>',
         `#include <beginnormal_vertex>
@@ -114,6 +138,18 @@ vWN = normalize(mat3(modelMatrix) * wnI);`
         'normal = normalize(mix(auraN0, normal, auraM));',
         'normal = normalize(mix(auraN0, normal, auraM));\nnormal = normalize((viewMatrix * vec4(triN, 0.0)).xyz);'
       );
+    sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>',`#include <fog_fragment>
+      // The camera remains free on the near terrain. Project the coastal
+      // panorama into the distance where parallax is minimal.
+      vec3 viewDir=normalize(vAuraWP-cameraPosition);
+      float reach=length(vAuraWP.xz-cameraPosition.xz);
+      vec2 panoUv=vec2(atan(viewDir.z,viewDir.x)*.15915494+.5,asin(viewDir.y)*.31830989+.5);
+      float horizon=smoothstep(.0,.55,coastalWeight(panoUv.x))*smoothstep(10.,26.,reach+4.*(macro2-.5));
+      if(uIndirect.z>0.){
+        vec3 local=textureLod(tCoast,panoUv,0.).rgb;
+        float gain=uIndirect.z>.95?1.32:(uIndirect.z>.7?1.04:.38);
+        gl_FragColor.rgb=mix(gl_FragColor.rgb,local*gain,horizon);
+      }`)
   };
   return mat;
 }
@@ -186,6 +222,7 @@ export function createLandscape(M) {
     spots.push([x, y + s * 0.15, z, s]);
   }
   for (let i = 0; i < 400 && spots.length < 190; i++) {
+    if('AURA_BUILT' in M.seaGlass.defines)break;
     const x = 3 + (r() - 0.5) * 240;
     const z = 4 + r() * 120;
     if (Math.hypot(x - 3, z - 4) < 26) continue;

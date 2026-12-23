@@ -1,3 +1,6 @@
+import { auraPatch } from './materials.js';
+import { heightAt, edgeZ } from './landscape.js';
+import { object } from './library.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -36,6 +39,92 @@ function branch(points, r0, r1) {
   return geo;
 }
 
+// Low coastal planting. Keep the stairs, entrance and terrace open, and
+// place the roots on the same height field as the cliff, even on a slope.
+function plantCoast(group){
+  const r=rng(141), lite=matchMedia('(pointer:coarse)').matches
+  const patches=[[-10,19],[-6,20],[-3,18],[.2,21],[5.9,18],[9.2,19],[11.3,22],
+    [17,12],[18.8,16],[18.5,20],[23,14],[23,8],[21,3],[24,1],[27,5],[29,7],
+    [31,10],[34,10],[35,14],[38,17],[40,24],[-14,7],[-17,2],[-21,9],[-23,13]]
+  for(let k=0;k<4;k++){
+    const large=k===0,green=k===1
+    const base=object(large?'shrub_02':green?'shrub_04':'grass_medium_02',1,0,0,0,0,green?0:k%3)
+    base.updateMatrixWorld(true)
+    const source=base.children[0]
+    const positions=[]
+    for(const [a,b] of patches){
+      const count=large?1:green?lite?1:2:lite?1:2
+      for(let j=0;j<count;j++){
+        const x=a+(r()-.5)*5,z=b+(r()-.5)*4
+        const h=large?.67+.68*r()**2:green?.35+.52*r():.21+.4*r()
+        if(z<edgeZ(x)+1.2 || (x>-12&&x<15.9&&z<16.8) || (x>1&&x<5.2))continue
+        const root=heightAt(x,z)
+        if(root<-.06)continue
+        positions.push([x,root,z,h])
+      }
+    }
+    const leaves=new THREE.InstancedMesh(source.geometry,source.material,positions.length)
+    const m=new THREE.Matrix4(),scale=new THREE.Vector3(),c=new THREE.Color()
+    positions.forEach(([x,y,z,h],i)=>{
+      m.makeRotationY(6.283*r()).scale(scale.set(h*(green?.66:.99+.42*r()),h,h*1.14))
+      leaves.setMatrixAt(i,m.setPosition(x,y-h*.09,z).multiply(source.matrixWorld))
+      leaves.setColorAt(i,c.setRGB(.91,.933,.785).multiplyScalar(.79+.44*r()))
+    })
+    leaves.name='Sintra · '+base.name
+    leaves.castShadow=!lite
+    leaves.receiveShadow=true
+    leaves.computeBoundingSphere()
+    group.add(leaves)
+  }
+  // Individually tapered blades, clustered around the planted areas. The
+  // dark root colour approximates the light lost under the canopy.
+  const xyz=[],rgb=[],normals=[],indices=[]
+  for(let i=0;i<32;i++){
+    const a=6.283*r(),radius=.20*Math.sqrt(r()),x=radius*Math.cos(a),z=radius*Math.sin(a)
+    const b=r()*6.283,dx=.009*Math.cos(b),dz=.009*Math.sin(b)
+    const h=(.13+.23*r())*(1.-radius),tilt=.48+r()*.63
+    const base=xyz.length/3
+    for(const [t,w] of [[0,1],[0,-1],[.55,.61],[.55,-.61],[1,0]]){
+      const offset=tilt*t*t
+      xyz.push(x+x*offset+dx*w+.08*t*t,h*t,z+z*offset+dz*w)
+      const l=.16+1.01*t
+      rgb.push(l*(.79+.19*t),l,l*.81)
+      normals.push(x*1.6,.93,z*1.6)
+    }
+    indices.push(base,base+1,base+2,base+1,base+3,base+2,base+2,base+3,base+4)
+  }
+  const geo=new THREE.BufferGeometry()
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3))
+  geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3))
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3))
+  geo.setIndex(indices)
+  const mat=auraPatch(new THREE.MeshStandardMaterial({roughness:.86,vertexColors:true,side:THREE.DoubleSide}),{mode:'world'})
+  const sets=[[],[],[]]
+  for(let i=0;i<(lite?1700:5500);i++){
+    const [a,b]=patches[Math.floor(r()*patches.length)]
+    const angle=r()*6.283,rad=r()**.68*4.25
+    const x=a+rad*Math.cos(angle),z=b+rad*.81*Math.sin(angle)
+    if(z<edgeZ(x)+.65||(x>-12&&x<15.4&&z<16.25)||(x>1&&x<5.2&&z<19.1))continue
+    const y=heightAt(x,z)
+    if(y<-.03)continue
+    const h=(.47+r()*.99)*(1.13-rad*.109)
+    sets[x< -10?0:x>15?1:2].push([x,y,z,h])
+  }
+  const m=new THREE.Matrix4(),v=new THREE.Vector3(),c=new THREE.Color()
+  for(const set of sets){
+    const clumps=new THREE.InstancedMesh(geo,mat,set.length)
+    set.forEach(([x,y,z,h],i)=>{
+      m.makeRotationY(r()*1.8-.9).scale(v.set(1.13,h,1.08))
+      clumps.setMatrixAt(i,m.setPosition(x,y-.025,z))
+      const warm=.5+.5*Math.sin(.71*x+.83*z)
+      clumps.setColorAt(i,c.setRGB(.145+.174*warm,.193+.105*warm,.071+.042*warm).multiplyScalar(.65+.73*r()))
+    })
+    clumps.receiveShadow=true
+    clumps.computeBoundingSphere()
+    group.add(clumps)
+  }
+}
+
 export function createVegetation(M, plantings) {
   const trunks = [];
   const cards = []; // {pos, quat, scale, normal, tint}
@@ -52,7 +141,25 @@ export function createVegetation(M, plantings) {
     cards.push({ p, q: tmpQ.clone(), s: size * (0.75 + r() * 0.5), n, c: tint.map((x) => x * v) });
   };
 
+  const garden=[];
   for (const pl of plantings) {
+    if(pl.type==='olive'){
+      if(pl.y<1){
+        const tree=object('island_tree_01',5.9,pl.x,pl.y-.06,pl.z,.7);
+        const surround=new THREE.Mesh(new THREE.CylinderGeometry(.891,.90,.043,64),M.bronze);
+        surround.position.set(pl.x,pl.y+.016,pl.z);
+        const earth=new THREE.Mesh(new THREE.CylinderGeometry(.851,.851,.014,64),M.basalt);
+        earth.position.set(pl.x,pl.y+.033,pl.z);
+        for(const mesh of [surround,earth])mesh.receiveShadow=true;
+        garden.push(tree,surround,earth);
+      }
+      continue;
+    }
+    if(pl.type==='shrub'&&Math.hypot(pl.x-3,pl.z-6)<33){
+      garden.push(object('grass_medium_01',.48*pl.scale,pl.x,pl.y-.045,pl.z,pl.seed,pl.seed%3));
+      continue;
+    }
+    if(M.seaGlass.defines.AURA_BUILT!==undefined)continue;
     const r = rng(pl.seed ?? Math.floor(pl.x * 131 + pl.z * 17));
     const sp = SPECIES[pl.type];
     const s = pl.scale ?? 1;
@@ -112,6 +219,7 @@ export function createVegetation(M, plantings) {
 
   const group = new THREE.Group();
   group.name = 'vegetation';
+  if('AURA_BUILT' in M.seaGlass.defines)plantCoast(group);
 
   if (trunks.length) {
     const g = mergeGeometries(trunks.map((t) => t.deleteAttribute('uv') && t), false);
@@ -149,6 +257,7 @@ export function createVegetation(M, plantings) {
     group.add(leaves);
   }
 
+  for(const g of garden)group.add(g);
   return group;
 }
 

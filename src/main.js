@@ -1,7 +1,11 @@
 import './style.css';
+import { loadObjects,bindChairs } from './world/library.js';
 import * as THREE from 'three';
 import { createMaterials, aura } from './world/materials.js';
 import { createHouse } from './world/house.js';
+import { upholstery } from './world/upholstery.js';
+import { bakeVolumes } from './world/daylight.js';
+import { zone } from './world/finishes.js';
 import { createInterior } from './world/interior.js';
 import { createLandscape } from './world/landscape.js';
 import { createVegetation, patchLeaves } from './world/vegetation.js';
@@ -33,8 +37,8 @@ const maxDpr = Math.min(window.devicePixelRatio, import.meta.env.DEV && /[?&]cap
 let dpr = maxDpr;
 renderer.setPixelRatio(dpr);
 renderer.setSize(innerWidth, innerHeight, false);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.92;
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -90,7 +94,8 @@ async function boot() {
   status('Quarrying stone', 0.08);
   await nextFrame();
   const M = createMaterials(renderer);
-
+  await Promise.all([loadObjects(renderer),M.ready]);
+  bindChairs(M);
   mark('materials');
   status('Setting nine masses', 0.32);
   await nextFrame();
@@ -99,6 +104,24 @@ async function boot() {
   const interior = createInterior(M);
   scene.add(interior.root);
 
+  if (import.meta.env.DEV && location.search.includes('bake')) {
+    house.stand(); house.update(1,0); interior.update({veil:.08,fire:1,interior:.5},0);
+    window.__aura = {house,interior,M,renderer};
+    return;
+  }
+  await Promise.all([upholstery(interior,M),bakeVolumes()]);
+  scene.traverse(o=>{
+    const g=o.geometry;
+    if(g?.attributes.uv&&!g.attributes.uv2)g.setAttribute('uv2',g.attributes.uv);
+  });
+  document.querySelectorAll('[data-collection]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const index=Number(button.dataset.collection);
+      M.finish(index);
+      document.querySelectorAll('[data-collection]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      document.getElementById('inspect-finish').href='./?style='+index;
+    });
+  });
   mark('house+interior');
   status('Shaping the headland', 0.5);
   await nextFrame();
@@ -158,6 +181,7 @@ async function boot() {
 
   let lastEnv = null;
   function apply(p, time, dt) {
+    aura.uIndirect.value.setScalar(0);
     const s = storyAt(p);
     if (deskProg < 0.999) {
       house.update(desk.assembleAt(deskProg), reducedMotion ? 0 : time);
@@ -263,6 +287,7 @@ async function boot() {
   const dayFrom = new THREE.Vector3(-30, 9, -80), dayTo = new THREE.Vector3(-16, 7, -86);
   const dayTgt = new THREE.Vector3(3, 2.8, 0);
   function applyDay(t, time) {
+    aura.uIndirect.value.setScalar(0);
     const hours = 5.4 + t * 18.0;
     house.stand();
     house.update(1, 0);
@@ -318,7 +343,11 @@ async function boot() {
   });
   function applyWalk(time, dt) {
     walk.update(dt);
+    M.zone=zone(walk.state);
+    M.refine();
     const env = walk.env;
+    const daylight=env.time>=7&&env.time<20;
+    aura.uIndirect.value.set(...(daylight?[2.1,3.8,.85]:[.4,.15,.41]));
     house.stand();
     house.update(1, 0);
     aura.uSweep.value = 18;
@@ -393,7 +422,9 @@ async function boot() {
   apply(0, 0, 0.016);
   const hidden = [];
   scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+  renderer.setRenderTarget(post.composer.readBuffer);
   await renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
   hidden.forEach((o) => (o.visible = false));
   post.composer.render();
   mark('compiled');

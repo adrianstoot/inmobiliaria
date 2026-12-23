@@ -1,0 +1,117 @@
+{
+  "bark": {
+    "url": "https://www.fab.com/listings/7f005254-8cd3-4194-b5ae-dada270235b3",
+    "archive": "banyan_bark_tfhjaeju_4k.zip",
+    "sourceSHA256": "57c7cc35f9f87804cb63310a98cb00a4659e871d8da447a45ec1c70862f338fe"
+  },
+  "boucle": {
+    "url": "https://www.fab.com/listings/bb875143-5df0-42be-a8f7-5937b25660e4",
+    "archive": "plain_wool_fabric_umonab2dy_4k_ue_high.zip",
+    "sourceSHA256": "ba46e260b5e168c6a8dc825a5e32e7d3449dacdaa05eccd5ec4f54f89ed18d83"
+  },
+  "bronze": {
+    "url": "https://www.fab.com/listings/62c9df06-d6eb-4595-87b4-a0f7e50da93b",
+    "archive": "brushed_metal_shlacdjc_4k.zip",
+    "sourceSHA256": "4acf8709908fa5cc408fa4e988b6765c1ee2bb31e3b4ea65f0416e5f7842d917"
+  },
+  "clay": {
+    "url": "https://www.fab.com/listings/c698e997-e31d-45ea-a873-de9b94d527fa",
+    "archive": "painted_plaster_pjbou0_4k.zip",
+    "sourceSHA256": "0860bc93593c6acc633f824e8e29f1b4d8a5dad40dee0484a630ac71647bf356"
+  },
+  "dark": {
+    "url": "https://www.fab.com/listings/aa5a47b7-46ca-4652-b500-dd5a1d906248",
+    "archive": "bardiglio_marble_tgjpcanc_4k.zip",
+    "sourceSHA256": "49c486bddb576573801c99af5ff715b374c83f8ee5d55d56cd434c7689506f6d"
+  },
+  "feature": {
+    "url": "https://www.fab.com/listings/c352a4fc-4a4d-40f0-8108-fe31e2a5368d",
+    "archive": "stacked_stone_facade_ugtnbicew_4k.zip",
+    "sourceSHA256": "6b756d60dcecd17318c9f68c13d3e9e6ea0600f9f00466f74de6b4e617c0a49d"
+  },
+  "ground": {
+    "url": "https://www.fab.com/listings/138dc11e-bdbd-41cd-8c63-6e16846d0b72",
+    "archive": "wet_grass_ground_sjzkdjba_4k.zip",
+    "sourceSHA256": "c293615f0a88561a3e06ac5c966fb05f6ea12d61af578d399129b09f9f2ca732"
+  },
+  "leather": {
+    "url": "https://www.fab.com/listings/e54015f4-d8b5-41bc-9ba5-e346e02fe14c",
+    "archive": "fabric_generic_leather_full_grain_brown_xjghfgu_4k.zip",
+    "sourceSHA256": "0194134d6c61d767b34fca3277595f5adaad87e5fe5c7885458962e0c9067931"
+  },
+  "ledge": {
+    "url": "https://www.fab.com/listings/0fc95aaa-bc8b-48aa-a56c-ce7ea105c51a",
+    "archive": "stacked_stone_wall_ubinbj0g_4k.zip",
+    "sourceSHA256": "2d8f7f3ec329c431d1cb83070ddab0212d581a686678f4792e27cfef4508911d"
+  },
+  "limestone": {
+    "url": "https://www.fab.com/listings/d8e4cf18-01f7-4e5c-bc6a-be51f317905c",
+    "archive": "roman_limestone_wall_thzldg2qx_4k.zip",
+    "sourceSHA256": "8731f1992ea32da391aceb5d30ce014a38a46758cc087385757f58689e851d95"
+  },
+  "limewash": {
+    "url": "https://www.fab.com/listings/e4513a33-b69e-442e-b3c6-355e1e937ee1",
+    "archive": "plaster_wall_th0mecug_4k.zip",
+    "sourceSHA256": "c38c1812df2a957e1fa92f49ba891582f9a47b46894b03848932e965ab85b798"
+  },
+  "linen": {
+    "url": "https://www.fab.com/listings/5b36dee7-0dfc-4d85-929f-85e07554b807",
+    "archive": "fabric_clothes_cotton_plain_weave_white_xfeced0qx_4k.zip",
+    "sourceSHA256": "5576747ea0e7e5256157c98207f500e72d5a056324b9a1cb7f6e477c24d04598"
+  },
+  "oak": {
+    "url": "https://www.fab.com/listings/899732db-d139-4720-8035-3ced0b485c1b",
+    "archive": "strip_bond_oak_parquet_tiimfapv_4k.zip",
+    "sourceSHA256": "45f4d41a3970bfbd819ecf0b0bc5a593b8887192d44385db0e2a1c89ce636397"
+  },
+  "paint": {
+    "url": "https://www.fab.com/listings/25ac76d1-ef46-4782-9ec3-7dc5fb69b9e0",
+    "archive": "plain_wall_paint_sbglnjp0_4k.zip",
+    "sourceSHA256": "63ef052101e957afd7d9becb192f654b449b17ad8a9ede6e7408d5b11d706ed6"
+  },
+  "pale": {
+    "url": "https://www.fab.com/listings/b93dc40c-9396-4c92-8af1-6b3835894186",
+    "archive": "oak_veneer_tfjcffgc_4k.zip",
+    "sourceSHA256": "1341b149b2fa5ea8c49c847cc108bc253522b9fa81ccc1cfc3766a09f2fb912c"
+  },
+  "render": {
+    "url": "https://www.fab.com/listings/e703ecbc-53cc-46a7-bbbd-9a564dabb321",
+    "archive": "smooth_concrete_pjefk0_4k.zip",
+    "sourceSHA256": "62adb549c469243302bb018e77ea2f8b2cb85d15f3700236ad76aef2c0552d4f"
+  },
+  "rock": {
+    "url": "https://www.fab.com/listings/7caa5113-fc45-4a91-9683-a942c7c21e78",
+    "archive": "icelandic_rock_cliff_ucdmcawdy_4k.zip",
+    "sourceSHA256": "1fe109596452f94c1b17a688e04bdbaaf0056c1e3943adda93d6c82d11d387b8"
+  },
+  "slab": {
+    "url": "https://www.fab.com/listings/5d3d1d4a-2dfa-4635-8ddb-3322157ea628",
+    "archive": "tavera_marble_tfyoeeec_4k.zip",
+    "sourceSHA256": "8c9a5876a44c44e652580a780527967fbfe742a5eaf2a8f5e39e3be3fe980d4a"
+  },
+  "smoked": {
+    "url": "https://www.fab.com/listings/a516fdd3-7ca5-4b1a-8435-6249a4366b46",
+    "archive": "wooden_floor_ucklejqdy_4k.zip",
+    "sourceSHA256": "b0b8237af5ec9f06dd5b13abb5a0b3768b20291b50fea4404cbf8fa2612249ae"
+  },
+  "travertine": {
+    "url": "https://www.fab.com/listings/3960dde2-40d3-467d-b972-409d044d10a5",
+    "archive": "travertine_marble_wjpkbiev_4k.zip",
+    "sourceSHA256": "662542641f736c12f7aec30062f9eca88151b7952bafa3d787a2799237ffc9af"
+  },
+  "walnut": {
+    "url": "https://www.fab.com/listings/67d7d60c-e92a-4fd9-8994-787f121aeaf9",
+    "archive": "walnut_veneer_tfdoebqc_4k.zip",
+    "sourceSHA256": "3e89182835bf5c30932b9289ef2ed9f88b755afb242b6fbcfed6097d1bb38e51"
+  },
+  "weave": {
+    "url": "https://www.fab.com/listings/ba9267de-441e-4cd5-9b85-cc279fd9634f",
+    "archive": "fabric_clothes_cotton_polyester_twill_weave_black_xkskbia_4k.zip",
+    "sourceSHA256": "5d4b191d9b518022023263d67b108b045cc98aae4f37bb796951c54ee0c68211"
+  },
+  "wool": {
+    "url": "https://www.fab.com/listings/aea27a63-30ce-43fe-b7ec-cb9070f0ef31",
+    "archive": "plush_carpet_umonbbqdy_4k.zip",
+    "sourceSHA256": "1844a98dd962c1be00a575a9ea381b9fb669e6425ac3678dcfbe6a079d7c4a24"
+  }
+}

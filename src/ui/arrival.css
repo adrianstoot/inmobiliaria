@@ -1,0 +1,79 @@
+#arrival{position:fixed;inset:0;z-index:11;color:#fffaf0;isolation:isolate;background:#243537;--gutter:clamp(26px,5.5vw,142px)}
+#arrival[hidden],.locating .location,#arrival:not(.locating) :is(.where,.credit),.locating .intro>:not(#enter){display:none}
+#arrival>*{position:absolute}
+#arrival:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,#091c2287,transparent 58%),linear-gradient(0deg,#10151176,transparent 32%,transparent 80%,#09101445)}
+#arrival .brand{left:var(--gutter);top:6vh}
+.coast,.atlas{inset:0;z-index:-2;overflow:hidden}
+.coast img{width:100%;height:100%;object-fit:cover;object-position:55% 48%;transform-origin:70% 44%}
+#arrival.leaving{animation:land .85s ease both;pointer-events:none}
+#arrival.leaving .coast img{animation:closer .85s ease both}
+@keyframes land{0%,20%{opacity:1}100%{opacity:0}}
+@keyframes closer{to{transform:scale(1.16)}}
+#arrival a{color:inherit;text-decoration:none}
+#arrival button,#arrival a{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+#arrival svg{width:19px;height:19px}
+#villaPin{top:6vh;right:var(--gutter);border:1px solid #fff9;border-radius:32px;height:44px;background:#15201d44;padding:0 20px;font-size:13px;font-weight:600;backdrop-filter:blur(16px)}
+#villaPin:hover{background:#fffcf3;color:#202720}
+.intro,.where,.location,.credit{left:var(--gutter);text-shadow:0 2px 17px #09191860}
+.intro,.where{bottom:22%}
+#arrival .label{display:flex;align-items:center;gap:16px;letter-spacing:.28em;font-size:11px}
+#arrival .label:before{content:'';width:38px;height:1px;background:#ecd9b2}
+#arrival h2{font-size:clamp(82px,8.45vw,183px);letter-spacing:-.058em;margin:19px 0 16px -.05em;line-height:.96}
+#arrival p{font-size:clamp(12px,.96vw,16px);font-weight:550;margin:0}
+.intro p i{display:inline-block;width:3px;height:3px;background:#ffe5bd;border-radius:50%;vertical-align:middle;margin:0 9px}
+#arrival #enter{margin-top:42px;background:#fffcf4;color:#252924;font-size:14px;font-weight:650;border-radius:40px;height:56px;padding:0 25px 0 29px;gap:38px;position:relative;overflow:hidden}
+#enter svg{transition:transform .28s}
+#enter:hover svg{transform:translateX(5px)}
+#enter i{height:3px;position:absolute;bottom:0;left:0;background:#c39058;transition:width .5s}
+.ready #enter i{opacity:0}
+.credit,.location{bottom:5vh;font-size:11px;letter-spacing:.035em;line-height:1.75}
+#arrival .credit a{text-decoration:underline;text-underline-offset:2px}
+#arrival.locating:before{background:linear-gradient(90deg,#081719ad,transparent 52%),linear-gradient(#15171755,transparent 25%,transparent 72%,#14232362)}
+#arrival .where{bottom:42%}
+#arrival .where h2{font-size:clamp(62px,6.1vw,142px)}
+.earthLinks{display:flex;gap:22px;margin-top:24px}
+.earthLinks a{border-bottom:1px solid #fffa;padding-bottom:4px;font-size:12px}
+.earthLinks svg{transform:rotate(-45deg)}
+.atlas{animation:arrive .4s ease}
+.ortho{position:absolute;left:62%;top:50%;width:max(109vw,184dvh);aspect-ratio:16/9;transform:translate(-62%,-50%)}
+.ortho img,#arrival .ortho svg{width:100%;height:100%;position:absolute}
+.ortho img{filter:saturate(.88) contrast(1.12) brightness(.77)}
+.ortho span{position:absolute;font-size:12px;font-weight:650;letter-spacing:.08em;text-shadow:0 1px 5px #000,0 1px 14px #000}
+.tag{transform:translateX(-50%);white-space:nowrap}
+.atVilla{left:62%;bottom:54%;display:flex;align-items:center;flex-direction:column;gap:8px}
+.atVilla:after{content:'';width:1px;height:clamp(42px,8vh,84px);background:#fff;box-shadow:0 1px 5px #000}
+.atNorth{left:75%;top:22%}
+.atSouth{left:59%;bottom:15%}
+.ortho .road{left:71.4%;top:53%;transform:rotate(-71deg);transform-origin:0 0;font-size:10px}
+.ortho .ocean{left:36%;top:18%;font:italic 24px var(--serif);opacity:.94}
+@media(max-width:1030px){#arrival h2{font-size:9.55vw}.ortho .ocean{display:none}}
+@media(max-width:740px){
+  .coast img{object-position:73% 50%}
+  #arrival:before,#arrival.locating:before{background:linear-gradient(#07161c63,transparent 24%,transparent 46%,#101812d9 100%)}
+  #arrival .brand,#villaPin{top:calc(25px + env(safe-area-inset-top))}
+  #villaPin{height:39px;font-size:11px;padding:0 13px}
+  .intro{bottom:calc(94px + env(safe-area-inset-bottom))}
+  #arrival .label{font-size:9px}
+  #arrival h2{font-size:clamp(58px,16vw,84px);margin:12px 0 9px}
+  #arrival p{font-size:11px}
+  .intro p i{margin:0 4px}
+  #arrival #enter{height:48px;margin-top:23px;font-size:13px;gap:28px;padding:0 22px}
+  .location,.credit{font-size:9px;bottom:calc(23px + env(safe-area-inset-bottom))}
+  .ortho{top:34%;left:44%;width:240dvh}
+  .atNorth,.atSouth,.ortho .road{display:none}
+  #arrival .where{bottom:calc(173px + env(safe-area-inset-bottom))}
+  #arrival .where h2{font-size:52px}
+  .earthLinks{margin-top:12px}
+  .atVilla:after{height:62px}
+}
+@media(max-height:550px){
+  .intro{bottom:56px}
+  #arrival #enter{height:39px;margin-top:16px}
+  #arrival h2,#arrival .where h2{font-size:49px;margin:9px 0 6px}
+  .location,.credit{bottom:12px;font-size:9px}
+  #arrival .where{bottom:119px}
+  .where .label,.ortho .ocean{display:none!important}
+  .earthLinks{margin-top:7px}
+  #arrival.locating:before{background:linear-gradient(90deg,#091b20b3,transparent 62%)}
+  .ortho{left:64%;top:50%}
+}

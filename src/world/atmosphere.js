@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { Water } from 'three/addons/objects/Water.js';
+import { hdr } from './daylight.js';
 import { aura } from './materials.js';
 import { SEA } from './landscape.js';
 
@@ -272,6 +273,21 @@ export function createAtmosphere(renderer, scene, M, { mobile }) {
   ];
   envScene.add(studio);
   let envRT = null;
+  const photographs=new Map();
+  function usePanorama(hour){
+    const key=hour<6.45||hour>20.35?'blue':(hour>17.15||hour<8.1)?'sunset':'day';
+    if(!photographs.has(key)){
+      photographs.set(key,null);
+      hdr(key,mobile).then(source=>{
+        const cube=new THREE.WebGLCubeRenderTarget(mobile?128:256,{type:THREE.HalfFloatType});
+        cube.fromEquirectangularTexture(renderer,source);
+        const env=pmrem.fromCubemap(cube.texture);
+        cube.dispose();
+        photographs.set(key,{env,source});
+      }).catch(e=>console.warn('Se conserva el cielo solar',e));
+    }
+    return photographs.get(key);
+  }
   let lastEnvKey = '';
   let lastEnvAt = -1;
 
@@ -364,6 +380,16 @@ export function createAtmosphere(renderer, scene, M, { mobile }) {
 
     scene.environmentIntensity = THREE.MathUtils.lerp(0.1 + 0.9 * day * (1 - 0.45 * gold), 0.42, state.studio);
 
+    const photo=state.studio<.005&&state.voidOpacity<.01?usePanorama(state.time):null;
+    sky.visible=!photo;
+    if(photo){
+      scene.background=photo.source;
+      scene.backgroundIntensity=.23+day*1.14;
+      scene.environment=photo.env.texture;
+      lastEnvKey='';
+      return out;
+    }
+    scene.background=null;
     // regenerate the environment map when the sky has visibly changed
     const key = `${state.time.toFixed(2)}|${state.mist.toFixed(2)}|${state.studio.toFixed(2)}`;
     if (state.forceEnv || (key !== lastEnvKey && (state.now - lastEnvAt > 0.12 || lastEnvAt < 0))) {
