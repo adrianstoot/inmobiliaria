@@ -1,0 +1,835 @@
+{
+  "bark": {
+    "1024": {
+      "bytes": 1355098,
+      "sha256": "cc670896390cb58eb2e4850c7292b789047b4f3ef5d6c805487d6711c5808344"
+    },
+    "4096": {
+      "bytes": 20638726,
+      "sha256": "94410529ca25c62ff0787e70dbeb3687a877f881674df264316c980292b6ac85"
+    },
+    "key": "bark",
+    "url": "https://www.fab.com/listings/7f005254-8cd3-4194-b5ae-dada270235b3",
+    "name": "texture set\nbanyan_bark_tfhjaeju_4k.zip\n120.24 MB",
+    "maps": " Bump Roughness Cavity AO Basecolor Specular Normal Gloss Displacement",
+    "scan": " 2x2 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "57c7cc35f9f87804cb63310a98cb00a4659e871d8da447a45ec1c70862f338fe",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      118,
+      103,
+      91
+    ],
+    "flipY": false
+  },
+  "boucle": {
+    "1024": {
+      "bytes": 1353766,
+      "sha256": "6f1f3ddc08fc3a1889b5ad37100f6c276509d8366cb5d3aae725bc18f264386d"
+    },
+    "4096": {
+      "bytes": 29724732,
+      "sha256": "cafd6bec15fc85df109154a5a0c7419d72635421809e268232616725fd71e48c"
+    },
+    "key": "boucle",
+    "url": "https://www.fab.com/listings/bb875143-5df0-42be-a8f7-5937b25660e4",
+    "name": "gltf\nplain_wool_fabric_umonab2dy_4k_ue_high.zip\nHigh quality\n160.56 MB",
+    "maps": " AO Basecolor Cavity Normal Transmission Bump Roughness Gloss Specular Displacement Fuzz",
+    "scan": " 1x1 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "ba46e260b5e168c6a8dc825a5e32e7d3449dacdaa05eccd5ec4f54f89ed18d83",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "H",
+      "T",
+      "ORM",
+      "B",
+      "N"
+    ],
+    "mean": [
+      129,
+      126,
+      122
+    ],
+    "flipY": false
+  },
+  "bronze": {
+    "1024": {
+      "bytes": 586388,
+      "sha256": "842b656e00b5ed53f87045bfce12b40771e1f80f77aeddb0839f5549b7cb88ff"
+    },
+    "4096": {
+      "bytes": 13833884,
+      "sha256": "df2d9e113f8465784904509016d0a0825f3590b6f454d75ddc53ad26fbfe6858"
+    },
+    "key": "bronze",
+    "url": "https://www.fab.com/listings/62c9df06-d6eb-4595-87b4-a0f7e50da93b",
+    "name": "image\nbrushed_metal_shlacdjc_4k.zip\n35.26 MB",
+    "maps": " Roughness Gloss",
+    "scan": " 0.5x0.5 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "4acf8709908fa5cc408fa4e988b6765c1ee2bb31e3b4ea65f0416e5f7842d917",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "Gloss",
+      "Gloss",
+      "Gloss",
+      "Roughness",
+      "Roughness",
+      "Roughness"
+    ],
+    "mean": [
+      196,
+      196,
+      196
+    ],
+    "flipY": false
+  },
+  "clay": {
+    "1024": {
+      "bytes": 491556,
+      "sha256": "1bcbc1104f8dc684ccac2867124b5acb72fe29f017df8183a9019c172911dd50"
+    },
+    "4096": {
+      "bytes": 8617188,
+      "sha256": "4c18b14877ad17f26304f210258638a0de3697741ce9abe451dbbbc88fc8f366"
+    },
+    "key": "clay",
+    "url": "https://www.fab.com/listings/c698e997-e31d-45ea-a873-de9b94d527fa",
+    "name": "texture set\npainted_plaster_pjbou0_4k.zip\n23.66 MB",
+    "maps": " Displacement Gloss Specular Normal AO Bump Cavity Basecolor Roughness",
+    "scan": " 1x1 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "0860bc93593c6acc633f824e8e29f1b4d8a5dad40dee0484a630ac71647bf356",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      195,
+      194,
+      182
+    ],
+    "flipY": false
+  },
+  "dark": {
+    "1024": {
+      "bytes": 281506,
+      "sha256": "8d5042dfeb7dc08e673d9cb6ce8d71ab19671fbfda2700f8e2acd5f303535467"
+    },
+    "4096": {
+      "bytes": 2996908,
+      "sha256": "0d75d53f0d237f88e3227f1f560a6609f2f34429350f455afb9a95bb0aa5ef34"
+    },
+    "key": "dark",
+    "url": "https://www.fab.com/listings/aa5a47b7-46ca-4652-b500-dd5a1d906248",
+    "name": "texture set\nbardiglio_marble_tgjpcanc_4k.zip\n26.03 MB",
+    "maps": " Gloss Roughness Cavity Specular Normal Basecolor",
+    "scan": " 0.49x0.49 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "49c486bddb576573801c99af5ff715b374c83f8ee5d55d56cd434c7689506f6d",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "BaseColor",
+      "Cavity",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      115,
+      118,
+      122
+    ],
+    "flipY": false
+  },
+  "feature": {
+    "1024": {
+      "bytes": 876216,
+      "sha256": "526b1a302be52f4a54b076385d4b77c55de9231d76af86b56b17bf8299619001"
+    },
+    "4096": {
+      "bytes": 11762386,
+      "sha256": "ea95f7646032cb533539869d2ecac1cd66b04c5dde99c0286a7e8b5ac4493f6e"
+    },
+    "key": "feature",
+    "url": "https://www.fab.com/listings/c352a4fc-4a4d-40f0-8108-fe31e2a5368d",
+    "name": "texture set\nstacked_stone_facade_ugtnbicew_4k.zip\n81.63 MB",
+    "maps": " Normal Cavity Roughness Basecolor AO Gloss Displacement Bump Specular",
+    "scan": " 2x2 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "6b756d60dcecd17318c9f68c13d3e9e6ea0600f9f00466f74de6b4e617c0a49d",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      188,
+      186,
+      183
+    ],
+    "flipY": false
+  },
+  "ground": {
+    "1024": {
+      "bytes": 1588934,
+      "sha256": "d9d8a67dd797d7a364e5dec7409862e7e7d08927f4107894da4826594a214a3f"
+    },
+    "4096": {
+      "bytes": 25323992,
+      "sha256": "b86a4988c09538a4bfbf14665f54ca514c90e5507cd7eda7bf9627107d2cbeb3"
+    },
+    "key": "ground",
+    "url": "https://www.fab.com/listings/138dc11e-bdbd-41cd-8c63-6e16846d0b72",
+    "name": "texture set\nwet_grass_ground_sjzkdjba_4k.zip\n131.15 MB",
+    "maps": " Specular Basecolor AO Bump Displacement Gloss Roughness Cavity Normal",
+    "scan": " 2x2 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "c293615f0a88561a3e06ac5c966fb05f6ea12d61af578d399129b09f9f2ca732",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      35,
+      33,
+      22
+    ],
+    "flipY": false
+  },
+  "leather": {
+    "1024": {
+      "bytes": 932894,
+      "sha256": "9df66e2e8d947258b6c033a2e573e79cbc286c8437c860c9b9e5a84b1370086c"
+    },
+    "4096": {
+      "bytes": 17028056,
+      "sha256": "d84ce863779bba1c572aab081c27645867c20e321e9e13d4b54c3bc250fd51a1"
+    },
+    "key": "leather",
+    "url": "https://www.fab.com/listings/e54015f4-d8b5-41bc-9ba5-e346e02fe14c",
+    "name": "texture set\nfabric_generic_leather_full_grain_brown_xjghfgu_4k.zip\n108.23 MB",
+    "maps": " AO Gloss Displacement Cavity Roughness Normal Specular Basecolor Bump",
+    "scan": " 2x2 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "0194134d6c61d767b34fca3277595f5adaad87e5fe5c7885458962e0c9067931",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      80,
+      61,
+      41
+    ],
+    "flipY": false
+  },
+  "ledge": {
+    "1024": {
+      "bytes": 1044968,
+      "sha256": "4e20a626845896e5f9a2d4800c33799da375fb38a8cc83b0db6cdcce85428f6c"
+    },
+    "4096": {
+      "bytes": 14835530,
+      "sha256": "40f5cc8df2383837c71294f72c367d7c19400ea2adc40d493601b9ca9cf5fc19"
+    },
+    "key": "ledge",
+    "url": "https://www.fab.com/listings/0fc95aaa-bc8b-48aa-a56c-ce7ea105c51a",
+    "name": "texture set\nstacked_stone_wall_ubinbj0g_4k.zip\n96.60 MB",
+    "maps": " Roughness Normal Gloss Displacement AO Cavity Specular Bump Basecolor",
+    "scan": " 2x2 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "2d8f7f3ec329c431d1cb83070ddab0212d581a686678f4792e27cfef4508911d",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      177,
+      167,
+      157
+    ],
+    "flipY": false
+  },
+  "limestone": {
+    "1024": {
+      "bytes": 1035908,
+      "sha256": "ba700d8ff13c4b56a0e6a72ce254942050d7e017f3ca1c8e77c9981705877b8c"
+    },
+    "4096": {
+      "bytes": 16650058,
+      "sha256": "a12943d2a3490ad8b86eba1fcebbdd7673e09276250d04c24938e68f17bf08a5"
+    },
+    "key": "limestone",
+    "url": "https://www.fab.com/listings/d8e4cf18-01f7-4e5c-bc6a-be51f317905c",
+    "name": "texture set\nroman_limestone_wall_thzldg2qx_4k.zip\n103.89 MB",
+    "maps": " Specular Cavity Displacement Gloss Normal Roughness AO Basecolor Bump",
+    "scan": " 2x2 M",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "8731f1992ea32da391aceb5d30ce014a38a46758cc087385757f58689e851d95",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      165,
+      144,
+      119
+    ],
+    "flipY": false
+  },
+  "limewash": {
+    "1024": {
+      "bytes": 754282,
+      "sha256": "aab8901c7534ba550fcfdf74cd41befeb0f305475f45eee1b290f5dca74f051a"
+    },
+    "4096": {
+      "bytes": 13681076,
+      "sha256": "b5e5a9c4e921dcffa3ea1a7f85495321a02eb2b9aa602574d2aafc9ae99d3f6a"
+    },
+    "key": "limewash",
+    "url": "https://www.fab.com/listings/e4513a33-b69e-442e-b3c6-355e1e937ee1",
+    "name": "texture set\nplaster_wall_th0mecug_4k.zip\n83.32 MB",
+    "maps": " Displacement Roughness Basecolor Gloss Specular Bump AO Normal Cavity",
+    "scan": " 2x2 M",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "c38c1812df2a957e1fa92f49ba891582f9a47b46894b03848932e965ab85b798",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      124,
+      118,
+      110
+    ],
+    "flipY": false
+  },
+  "linen": {
+    "1024": {
+      "bytes": 544494,
+      "sha256": "800d0782e86236ace022ad09362b4b5f06d1ea01b53f6236e1059833cc9f0c11"
+    },
+    "4096": {
+      "bytes": 15723790,
+      "sha256": "d91493fc8f2ea27d63e2d5f9f8bcb40a67fb4002a352f6397930c550de101d66"
+    },
+    "key": "linen",
+    "url": "https://www.fab.com/listings/5b36dee7-0dfc-4d85-929f-85e07554b807",
+    "name": "texture set\nfabric_clothes_cotton_plain_weave_white_xfeced0qx_4k.zip\n104.70 MB",
+    "maps": " Basecolor AO Displacement Gloss Bump Roughness Cavity Normal Specular",
+    "scan": " 1x1 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "5576747ea0e7e5256157c98207f500e72d5a056324b9a1cb7f6e477c24d04598",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      223,
+      223,
+      221
+    ],
+    "flipY": false
+  },
+  "oak": {
+    "1024": {
+      "bytes": 311822,
+      "sha256": "a3d58227b23aa4cd12c172bf031a39aba29af624275a24705f1f56cc09b74d05"
+    },
+    "4096": {
+      "bytes": 6779108,
+      "sha256": "20b8e430a8b73d9c6e94ce4c667a70382845c0f2e894fd551d8790d3e68a1919"
+    },
+    "key": "oak",
+    "url": "https://www.fab.com/listings/899732db-d139-4720-8035-3ced0b485c1b",
+    "name": "texture set\nstrip_bond_oak_parquet_tiimfapv_4k.zip\n57.68 MB",
+    "maps": " Basecolor Specular Bump AO Gloss Normal Cavity Roughness",
+    "scan": " 2x2 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "45f4d41a3970bfbd819ecf0b0bc5a593b8887192d44385db0e2a1c89ce636397",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      186,
+      147,
+      115
+    ],
+    "flipY": false
+  },
+  "paint": {
+    "1024": {
+      "bytes": 139918,
+      "sha256": "0d71a9e044c956926797cac960bed348cc40f6eb4f410032a3e9b9bd91a9bcce"
+    },
+    "4096": {
+      "bytes": 6080942,
+      "sha256": "32afe92f4041f0b344f935309a4ff3c03bdb21fedc25c3fd686ac9ce3b63154b"
+    },
+    "key": "paint",
+    "url": "https://www.fab.com/listings/25ac76d1-ef46-4782-9ec3-7dc5fb69b9e0",
+    "name": "texture set\nplain_wall_paint_sbglnjp0_4k.zip\n17.11 MB",
+    "maps": " Gloss Roughness Displacement AO Cavity Bump Specular Normal Basecolor",
+    "scan": " 0.41x0.41 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "63ef052101e957afd7d9becb192f654b449b17ad8a9ede6e7408d5b11d706ed6",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      173,
+      160,
+      144
+    ],
+    "flipY": false
+  },
+  "pale": {
+    "1024": {
+      "bytes": 127756,
+      "sha256": "927aac5a6142316557ff0440b3ba5028aee5d068b5d17252b930e15c7585142f"
+    },
+    "4096": {
+      "bytes": 2843786,
+      "sha256": "b967e21e663204823227dff79ee0c2da9f9ee6923c0886e95df911f1c80fdb39"
+    },
+    "key": "pale",
+    "url": "https://www.fab.com/listings/b93dc40c-9396-4c92-8af1-6b3835894186",
+    "name": "texture set\noak_veneer_tfjcffgc_4k.zip\n25.02 MB",
+    "maps": " Cavity Specular Roughness Gloss Normal Basecolor",
+    "scan": " 2x4 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "1341b149b2fa5ea8c49c847cc108bc253522b9fa81ccc1cfc3766a09f2fb912c",
+    "width": 2048,
+    "height": 4096,
+    "channels": [
+      "BaseColor",
+      "Cavity",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      179,
+      138,
+      109
+    ],
+    "flipY": false
+  },
+  "render": {
+    "1024": {
+      "bytes": 801988,
+      "sha256": "31c47597a59f712bbdc591b39249611e3fa2add5e8194619cd0353b25ac06ab8"
+    },
+    "4096": {
+      "bytes": 14619358,
+      "sha256": "fadb990a626056834eb3b81980d820a535d711cdf07b1b4be1de663b46285fd3"
+    },
+    "key": "render",
+    "url": "https://www.fab.com/listings/e703ecbc-53cc-46a7-bbbd-9a564dabb321",
+    "name": "texture set\nsmooth_concrete_pjefk0_4k.zip\n34.74 MB",
+    "maps": " Gloss Displacement Normal Bump AO Roughness Specular Cavity Basecolor",
+    "scan": " 1x1 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "62adb549c469243302bb018e77ea2f8b2cb85d15f3700236ad76aef2c0552d4f",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      165,
+      151,
+      127
+    ],
+    "flipY": false
+  },
+  "rock": {
+    "1024": {
+      "bytes": 940438,
+      "sha256": "524f995c05a51e0374c2f3b7adaeeaf2fb2b1e2bd80821ca52ce642f233767b8"
+    },
+    "4096": {
+      "bytes": 13966434,
+      "sha256": "e37b6d9048008febf209dfd843c1ba263a0e9a807b42de620110d63b2d5eba71"
+    },
+    "key": "rock",
+    "url": "https://www.fab.com/listings/7caa5113-fc45-4a91-9683-a942c7c21e78",
+    "name": "texture set\nicelandic_rock_cliff_ucdmcawdy_4k.zip\n85.37 MB",
+    "maps": " Roughness Normal Gloss Displacement AO Cavity Specular Bump Basecolor",
+    "scan": " 1x1 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "1fe109596452f94c1b17a688e04bdbaaf0056c1e3943adda93d6c82d11d387b8",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      90,
+      85,
+      78
+    ],
+    "flipY": false
+  },
+  "slab": {
+    "1024": {
+      "bytes": 152110,
+      "sha256": "2b18320bafffe9148f45fed41f4f1d2011c7cbf9c548004a9b5988d279eba626"
+    },
+    "4096": {
+      "bytes": 3543208,
+      "sha256": "5276acb58c76b71038dbb3ecfce346ddd81329bb5fb1279a2d52de78e92e719f"
+    },
+    "key": "slab",
+    "url": "https://www.fab.com/listings/5d3d1d4a-2dfa-4635-8ddb-3322157ea628",
+    "name": "texture set\ntavera_marble_tfyoeeec_4k.zip\n33.86 MB",
+    "maps": " Specular Normal Roughness Gloss Cavity Basecolor",
+    "scan": " 2x2 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "8c9a5876a44c44e652580a780527967fbfe742a5eaf2a8f5e39e3be3fe980d4a",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "BaseColor",
+      "Cavity",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      179,
+      171,
+      168
+    ],
+    "flipY": false
+  },
+  "smoked": {
+    "1024": {
+      "bytes": 569974,
+      "sha256": "837db3d2036fb778f4154ecc4ebbb8368fab27fa3a4311fdc4a6e0ce649a22bd"
+    },
+    "4096": {
+      "bytes": 12406268,
+      "sha256": "9e77df7409f6bce7fc51d20b57b640752b95599b2c1b30be5d5db6553336862a"
+    },
+    "key": "smoked",
+    "url": "https://www.fab.com/listings/a516fdd3-7ca5-4b1a-8435-6249a4366b46",
+    "name": "texture set\nwooden_floor_ucklejqdy_4k.zip\n96.25 MB",
+    "maps": " Gloss Roughness Displacement AO Cavity Bump Specular Normal Basecolor",
+    "scan": " 2x2 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "b0b8237af5ec9f06dd5b13abb5a0b3768b20291b50fea4404cbf8fa2612249ae",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      130,
+      109,
+      85
+    ],
+    "flipY": false
+  },
+  "travertine": {
+    "1024": {
+      "bytes": 267350,
+      "sha256": "75908a20a98654e4cee9f684d1d3fb404034a83a57c634f7dea22cb8f6be3b6b"
+    },
+    "4096": {
+      "bytes": 5598224,
+      "sha256": "163833d06bff68a98214b93f22a279c0598351fac75047ed6bf744ec3a101959"
+    },
+    "key": "travertine",
+    "url": "https://www.fab.com/listings/3960dde2-40d3-467d-b972-409d044d10a5",
+    "name": "texture set\ntravertine_marble_wjpkbiev_4k.zip\n39.17 MB",
+    "maps": " Specular Cavity Normal Basecolor Roughness AO Gloss Displacement Bump",
+    "scan": " 2x1 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "662542641f736c12f7aec30062f9eca88151b7952bafa3d787a2799237ffc9af",
+    "width": 4096,
+    "height": 2048,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      166,
+      156,
+      141
+    ],
+    "flipY": false
+  },
+  "walnut": {
+    "1024": {
+      "bytes": 145366,
+      "sha256": "42997ed42b45193af051b28b7a1beece78729b51cf1e8dff83df8df6fb7daf0f"
+    },
+    "4096": {
+      "bytes": 3277868,
+      "sha256": "526436e1704507b41153bf9f9fba420c0fe6835bc3b715f2cdb279b8faaa9bcd"
+    },
+    "key": "walnut",
+    "url": "https://www.fab.com/listings/67d7d60c-e92a-4fd9-8994-787f121aeaf9",
+    "name": "texture set\nwalnut_veneer_tfdoebqc_4k.zip\n26.36 MB",
+    "maps": " Specular Roughness Basecolor Gloss Cavity Normal",
+    "scan": " 1x2 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "3e89182835bf5c30932b9289ef2ed9f88b755afb242b6fbcfed6097d1bb38e51",
+    "width": 2048,
+    "height": 4096,
+    "channels": [
+      "BaseColor",
+      "Cavity",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      102,
+      68,
+      41
+    ],
+    "flipY": false
+  },
+  "weave": {
+    "1024": {
+      "bytes": 1468522,
+      "sha256": "2fa306e91e278f4ed6dc00855813306ca9c11fb2c4372a7f5fd35082f96f4abb"
+    },
+    "4096": {
+      "bytes": 25427748,
+      "sha256": "3d9f92fc0fd4e57772b601a167fc7e8fd5b8c0a939afd3efab41c67d3e594840"
+    },
+    "key": "weave",
+    "url": "https://www.fab.com/listings/ba9267de-441e-4cd5-9b85-cc279fd9634f",
+    "name": "texture set\nfabric_clothes_cotton_polyester_twill_weave_black_xkskbia_4k.zip\n141.57 MB",
+    "maps": " Basecolor AO Displacement Gloss Bump Roughness Cavity Normal Specular",
+    "scan": " 0.25x0.25 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "5d4b191d9b518022023263d67b108b045cc98aae4f37bb796951c54ee0c68211",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular"
+    ],
+    "mean": [
+      18,
+      17,
+      15
+    ],
+    "flipY": false
+  },
+  "wool": {
+    "1024": {
+      "bytes": 1679900,
+      "sha256": "e04faec250e0a3f7abddadc6f029715671625bf1acfad827075dcfcb6ab2691f"
+    },
+    "4096": {
+      "bytes": 28146472,
+      "sha256": "de878acd184ac9edb4885da7cf16665bb9280a0f3b24a3a6ef768cb61a4cd80e"
+    },
+    "key": "wool",
+    "url": "https://www.fab.com/listings/aea27a63-30ce-43fe-b7ec-cb9070f0ef31",
+    "name": "texture set\nplush_carpet_umonbbqdy_4k.zip\n177.50 MB",
+    "maps": " Normal Gloss Roughness Transmission Cavity Bump Basecolor Specular AO Fuzz Displacement",
+    "scan": " 0.25x0.25 m",
+    "license": "Fab Standard License",
+    "provider": "Quixel Megascans",
+    "sourceSHA256": "1844a98dd962c1be00a575a9ea381b9fb669e6425ac3678dcfbe6a079d7c4a24",
+    "width": 4096,
+    "height": 4096,
+    "channels": [
+      "AO",
+      "BaseColor",
+      "Bump",
+      "Cavity",
+      "Displacement",
+      "Fuzz",
+      "Gloss",
+      "Normal",
+      "Roughness",
+      "Specular",
+      "Transmission"
+    ],
+    "mean": [
+      65,
+      64,
+      61
+    ],
+    "flipY": false
+  }
+}
